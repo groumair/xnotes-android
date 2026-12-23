@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tool_ephemeral_pen">Ephemeral pen</string>
+    <string name="tool_scratchpad">Scratchpad</string>
+    <string name="scratchpad_close">Close scratchpad</string>
 </resources>

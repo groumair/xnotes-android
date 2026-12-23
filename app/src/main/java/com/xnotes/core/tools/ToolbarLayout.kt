@@ -36,6 +36,7 @@ enum class ToolbarItem(val id: String) {
     UNDO("undo"),
     REDO("redo"),
     COLORS("colors"),
+    SCRATCHPAD("scratchpad"),
 
     /** Notes only: opens and closes room on a page. Kept late, so a stored bar missing older items too still gets it right after the lasso. */
     INSERT_SPACE("insert_space"),
@@ -146,6 +147,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ToolbarItem.TAPE to ToolbarItem.WAND,
             ToolbarItem.INSERT_SPACE to ToolbarItem.LASSO,
             ToolbarItem.MARKUP to ToolbarItem.TEXT_BOX,
+            ToolbarItem.SCRATCHPAD to ToolbarItem.IMAGE,
         )
 
         /** Later-added items that join a stored bar as a section of their own at its end. */
@@ -163,6 +165,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ToolbarItem.PAN, ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.WAND,
             ToolbarItem.TAPE, ToolbarItem.SHAPE,
             ToolbarItem.IMAGE, ToolbarItem.COLORS, ToolbarItem.UNDO, ToolbarItem.REDO,
+            ToolbarItem.SCRATCHPAD,
         )
 
         /** Everything the paged bar can hold: the whole enum. Page, zoom and view settings live behind the gear on both bars. */
@@ -178,7 +181,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ),
             listOf(ToolbarItem.PAN, ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT),
             listOf(ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SHAPE, ToolbarItem.RULER, ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP),
-            listOf(ToolbarItem.IMAGE),
+            listOf(ToolbarItem.IMAGE, ToolbarItem.SCRATCHPAD),
             listOf(ToolbarItem.COLORS),
             listOf(ToolbarItem.UNDO, ToolbarItem.REDO),
             listOf(ToolbarItem.SEARCH),
@@ -193,7 +196,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ),
             listOf(ToolbarItem.PAN, ToolbarItem.SELECT, ToolbarItem.LASSO),
             listOf(ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SHAPE),
-            listOf(ToolbarItem.IMAGE),
+            listOf(ToolbarItem.IMAGE, ToolbarItem.SCRATCHPAD),
             listOf(ToolbarItem.COLORS),
             listOf(ToolbarItem.UNDO, ToolbarItem.REDO),
         )

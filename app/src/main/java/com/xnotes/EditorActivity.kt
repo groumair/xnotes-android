@@ -1841,6 +1841,7 @@ private fun EditorPane(
                         com.xnotes.ui.TextStyleBar(canvas)
                         com.xnotes.ui.LongPressMenu(canvas, onInsertImageAt = { c -> actions.onInsertCanvasImage(editor, c) })
                         ZoomPill(canvas)
+                        com.xnotes.custom.scratchpad.ScratchpadOverlay(editor)
                         com.xnotes.ui.CanvasDebugOverlay(canvas)
                     }
                 }
@@ -1917,6 +1918,7 @@ private fun EditorPane(
                             com.xnotes.ui.FlowTableMenu(editor)
                             com.xnotes.ui.TableChrome(editor)
                             ZoomPill(editor)
+                            com.xnotes.custom.scratchpad.ScratchpadOverlay(editor)
                         }
                     }
                     // The panel follows the toolbar: floating beside a floating bar, docked beside a docked one.

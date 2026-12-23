@@ -19,20 +19,18 @@ import java.util.WeakHashMap
  */
 object EphemeralPen {
 
-    private class Held(val stroke: Stroke, val pageIndex: Int)
-
     private class Session {
         var armed by mutableStateOf(false)
 
         /** Vrai pendant que [arm] sélectionne le stylo, pour ne pas se désarmer soi-même. */
         var arming = false
-        val strokes = mutableListOf<Held>()
+        val ink = InMemoryInk()
 
-        /** Le document sur lequel [strokes] a été tracé. */
+        /** Le document sur lequel [ink] a été tracé. */
         var document: Document? = null
 
         fun wipe() {
-            strokes.clear()
+            ink.wipe()
             document = null
         }
     }
@@ -83,7 +81,7 @@ object EphemeralPen {
             session.wipe()
             session.document = controller.document
         }
-        session.strokes.add(Held(stroke, pageIndex))
+        session.ink.add(stroke, pageIndex)
         controller.frontInk?.holdFading(stroke)
         return true
     }
@@ -97,13 +95,13 @@ object EphemeralPen {
         // Une nouvelle note remplace le document sans passer par replaceDocument.
         val state = editor.state
         if (session.document !== state.document) session.wipe()
-        if (session.strokes.isEmpty()) return
+        if (session.ink.strokes.isEmpty()) return
 
         val origin = state.origin()
         r.withSave {
             r.translate(origin.x, origin.y)
             r.scale(state.zoom, state.zoom)
-            for (held in session.strokes) {
+            for (held in session.ink.strokes) {
                 // Encore sur le tampon avant, qui le dessinerait sinon une seconde fois.
                 if (controller.frontInk?.holding(held.stroke) == true) continue
                 val rect = state.pageRects.getOrNull(held.pageIndex) ?: continue
@@ -112,9 +110,7 @@ object EphemeralPen {
                     r.clipRect(rect)
                     r.translate(rect.left, rect.top)
                     state.applyPageTransform(r, page)
-                    r.saveLayerBlended(held.stroke.paintBounds(), 1.0, held.stroke.blendMode)
-                    held.stroke.paint(r)
-                    r.restore()
+                    InMemoryInk.paint(r, held.stroke)
                 }
             }
         }

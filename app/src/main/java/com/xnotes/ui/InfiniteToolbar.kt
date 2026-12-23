@@ -162,6 +162,7 @@ fun InfiniteToolbar(
                         ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
                     ToolbarItem.REDO ->
                         ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
+                    ToolbarItem.SCRATCHPAD -> com.xnotes.custom.scratchpad.ScratchpadToolbar.Button(editor)
 
                     // Everything else belongs to the paged bar; a canvas layout never holds one.
                     else -> Unit

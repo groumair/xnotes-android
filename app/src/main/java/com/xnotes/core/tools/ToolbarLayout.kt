@@ -38,6 +38,9 @@ enum class ToolbarItem(val id: String) {
     COLORS("colors"),
     SCRATCHPAD("scratchpad"),
 
+    /** Notes only: in-memory draft strokes on the current page. */
+    EPHEMERAL_PEN("ephemeral_pen"),
+
     /** Notes only: opens and closes room on a page. Kept late, so a stored bar missing older items too still gets it right after the lasso. */
     INSERT_SPACE("insert_space"),
 
@@ -148,6 +151,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ToolbarItem.INSERT_SPACE to ToolbarItem.LASSO,
             ToolbarItem.MARKUP to ToolbarItem.TEXT_BOX,
             ToolbarItem.SCRATCHPAD to ToolbarItem.IMAGE,
+            ToolbarItem.EPHEMERAL_PEN to ToolbarItem.SCRATCHPAD,
         )
 
         /** Later-added items that join a stored bar as a section of their own at its end. */
@@ -181,7 +185,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ),
             listOf(ToolbarItem.PAN, ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT),
             listOf(ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SHAPE, ToolbarItem.RULER, ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP),
-            listOf(ToolbarItem.IMAGE, ToolbarItem.SCRATCHPAD),
+            listOf(ToolbarItem.IMAGE, ToolbarItem.SCRATCHPAD, ToolbarItem.EPHEMERAL_PEN),
             listOf(ToolbarItem.COLORS),
             listOf(ToolbarItem.UNDO, ToolbarItem.REDO),
             listOf(ToolbarItem.SEARCH),

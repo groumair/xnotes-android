@@ -142,7 +142,6 @@ fun Toolbar(
                 )
             }
         }
-        com.xnotes.custom.ephemeralpen.EphemeralPenToolbar.Button(editor)
         if (editor.toolbarLayout.visibleSections.isNotEmpty()) Separator()
         NoteSettingsButton(editor, fullscreen, onToggleFullscreen, onImportTemplate)
     }
@@ -189,6 +188,7 @@ private fun ToolbarItemView(
 
         ToolbarItem.IMAGE -> NoteInsertMenu(editor, onInsertImage, onTakePhoto, onAddStickers, onInsertAudio, onRecordAudio)
         ToolbarItem.SCRATCHPAD -> com.xnotes.custom.scratchpad.ScratchpadToolbar.Button(editor)
+        ToolbarItem.EPHEMERAL_PEN -> com.xnotes.custom.ephemeralpen.EphemeralPenToolbar.Button(editor)
 
         ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
         ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }

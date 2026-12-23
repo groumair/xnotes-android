@@ -107,6 +107,7 @@ val ToolbarItem.labelRes: Int
         ToolbarItem.REDO -> R.string.redo
         ToolbarItem.COLORS -> R.string.toolbar_colours
         ToolbarItem.SCRATCHPAD -> R.string.tool_scratchpad
+        ToolbarItem.EPHEMERAL_PEN -> R.string.tool_ephemeral_pen
     }
 
 @get:StringRes

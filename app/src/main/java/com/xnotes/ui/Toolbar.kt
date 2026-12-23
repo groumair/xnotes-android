@@ -142,6 +142,7 @@ fun Toolbar(
                 )
             }
         }
+        com.xnotes.custom.ephemeralpen.EphemeralPenToolbar.Button(editor)
         if (editor.toolbarLayout.visibleSections.isNotEmpty()) Separator()
         NoteSettingsButton(editor, fullscreen, onToggleFullscreen, onImportTemplate)
     }
@@ -218,7 +219,7 @@ private fun ToolButton(
     setConfigForTool: (Tool?) -> Unit,
 ) {
     if (icon == null) return
-    val armed = editor.tool == tool
+    val armed = editor.tool == tool && !com.xnotes.custom.ephemeralpen.EphemeralPen.suppressesNativeHighlight(editor)
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.TEXT || tool == Tool.TEXT_BOX || tool == Tool.MARKUP || tool == Tool.TAPE || tool == Tool.INSERT_SPACE
     Box {
         ToolbarIcon(

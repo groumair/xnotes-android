@@ -1844,7 +1844,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         view.onFourFingerTap = { dispatchTapGesture(preferences.fourFingerTap) }
         view.hover = { controller.onHover(it) }
         view.genericMotion = { controller.onGenericMotion(it) }
-        view.drawOverlay = { renderer, _ -> controller.drawOverlay(renderer) }
+        view.drawOverlay = { renderer, _ -> controller.drawOverlay(renderer); com.xnotes.custom.ephemeralpen.EphemeralPen.drawOverlay(this, renderer) }
+        com.xnotes.custom.ephemeralpen.EphemeralPen.attach(this)
         controller.frontInk = com.xnotes.canvas.FrontInk(state, view, pad)
         pad.onSurfaceLost = { controller.frontInk?.surfaceLost() }
         view.debugOverlay.frontHud = { controller.frontInk?.hud }
@@ -7850,6 +7851,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         rebuildPdfSource()
         adoptOpenPdf(doc) // outgoing note's PDF source is now closed; delete its temp file
         history.clear()
+        com.xnotes.custom.ephemeralpen.EphemeralPen.clear(this)
         state.invalidateAllCaches()
         state.relayout()
         installInitialView(doc.path) // this note's remembered view, or fit width — never the last note's
@@ -7866,6 +7868,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val armed = if (markupResting) Tool.PAN else t
         controller.setTool(armed)
         tool = armed
+        com.xnotes.custom.ephemeralpen.EphemeralPen.onNativeToolSelected(this)
     }
 
 

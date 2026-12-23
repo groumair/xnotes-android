@@ -1413,6 +1413,7 @@ class InteractionController(
         // Hold-to-shape: ink pens and the highlighter, never on the ruler or under the wand (its ink is ephemeral).
         dwellEligible = detectShapes && drawTool.isStroke && !straight &&
             !snapEngaged && !wandMode
+        if (com.xnotes.custom.ephemeralpen.EphemeralPen.isArmed(this)) dwellEligible = false
         if (dwellEligible) {
             dwellAnchor = downViewport
             armDwell()
@@ -1558,6 +1559,9 @@ class InteractionController(
      *  joins the page it was drawn on and holds its command back for the one composite undo. */
     private fun retireCrossedSegment(stroke: Stroke, pageIndex: Int) {
         stroke.finished = true
+        if (com.xnotes.custom.ephemeralpen.EphemeralPen.tryHold(this, stroke, pageIndex)) {
+            crossedPieces.add(Triple(stroke, pageIndex, true)); return
+        }
         val fading = wandMode && stroke.tool.isStroke
         crossedPieces.add(Triple(stroke, pageIndex, fading))
         if (fading) {
@@ -1627,6 +1631,7 @@ class InteractionController(
                 strokeDismissedSelection && tapCandidate -> Unit
                 // A bare tap on tape peels it back or covers it again, and leaves no dot.
                 tapCandidate && e.eventTime - tapDownTime < LONG_PRESS_MS && peelTapeAt(pi, Pt(stroke.xAt(0), stroke.yAt(0))) -> Unit
+                com.xnotes.custom.ephemeralpen.EphemeralPen.tryHold(this, stroke, pi) -> Unit
                 wandMode && stroke.tool.isStroke -> {
                     // Disappearing ink: held ephemerally, never committed to the model/undo/cache/save.
                     // A stroke drawn mid-fade cancels the fade and re-solidifies the whole held batch.

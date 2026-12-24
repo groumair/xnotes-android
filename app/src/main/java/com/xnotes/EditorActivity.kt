@@ -1919,6 +1919,7 @@ private fun EditorPane(
                             com.xnotes.ui.TableChrome(editor)
                             ZoomPill(editor)
                             com.xnotes.custom.scratchpad.ScratchpadOverlay(editor)
+                            com.xnotes.custom.masklayer.MaskLayerReadingButton(editor)
                         }
                     }
                     // The panel follows the toolbar: floating beside a floating bar, docked beside a docked one.

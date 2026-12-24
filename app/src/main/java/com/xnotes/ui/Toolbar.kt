@@ -189,6 +189,8 @@ private fun ToolbarItemView(
         ToolbarItem.IMAGE -> NoteInsertMenu(editor, onInsertImage, onTakePhoto, onAddStickers, onInsertAudio, onRecordAudio)
         ToolbarItem.SCRATCHPAD -> com.xnotes.custom.scratchpad.ScratchpadToolbar.Button(editor)
         ToolbarItem.EPHEMERAL_PEN -> com.xnotes.custom.ephemeralpen.EphemeralPenToolbar.Button(editor)
+        ToolbarItem.MASK_PEN -> com.xnotes.custom.masklayer.MaskLayerToolbar.PenButton(editor)
+        ToolbarItem.MASK_VISIBILITY -> com.xnotes.custom.masklayer.MaskLayerToolbar.VisibilityButton(editor)
 
         ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
         ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
@@ -220,7 +222,7 @@ private fun ToolButton(
     setConfigForTool: (Tool?) -> Unit,
 ) {
     if (icon == null) return
-    val armed = editor.tool == tool && !com.xnotes.custom.ephemeralpen.EphemeralPen.suppressesNativeHighlight(editor)
+    val armed = editor.tool == tool && !com.xnotes.custom.ephemeralpen.EphemeralPen.suppressesNativeHighlight(editor) && !com.xnotes.custom.masklayer.MaskLayer.isArmed(editor)
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.TEXT || tool == Tool.TEXT_BOX || tool == Tool.MARKUP || tool == Tool.TAPE || tool == Tool.INSERT_SPACE
     Box {
         ToolbarIcon(

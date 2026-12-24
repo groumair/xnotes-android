@@ -3,4 +3,8 @@
     <string name="tool_ephemeral_pen">Ephemeral pen</string>
     <string name="tool_scratchpad">Scratchpad</string>
     <string name="scratchpad_close">Close scratchpad</string>
+    <string name="tool_mask_pen">Maskable pen</string>
+    <string name="tool_mask_visibility">Maskable layer visibility</string>
+    <string name="mask_layer_show">Show maskable layer</string>
+    <string name="mask_layer_hide">Hide maskable layer</string>
 </resources>

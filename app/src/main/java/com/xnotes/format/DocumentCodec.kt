@@ -437,6 +437,7 @@ class DocumentCodec(
             if (s.config.highlighterInverse) j.name("highlighter_inverse").value(true)
         }
         if (s.config.opacityEnabled) j.name("opacity").value(s.config.opacity)
+        if (s.config.mask != com.xnotes.custom.masklayer.MaskState.NONE) j.name("mask").value(s.config.mask.id)
         j.endObject()
         // Samples are ~97% of a dense manifest's bytes, so they go out through [JsonWrite.samplePoint], which rounds them: 0.01
         // content px (2dp) and 0.001 pressure (3dp) are far below anything visible, and a
@@ -1239,6 +1240,7 @@ class DocumentCodec(
         var highlighterAlpha: Double? = null
         var highlighterInverse: Boolean? = null
         var opacity: Double? = null
+        var mask: String? = null
     }
 
     private fun parseItem(p: JsonPull, items: MutableList<CanvasItem>, pending: MutableList<Pending>, glue: GlueRead) {
@@ -1387,6 +1389,7 @@ class DocumentCodec(
             highlighterInverse = c?.highlighterInverse ?: def.highlighterInverse,
             opacityEnabled = c?.opacity != null,
             opacity = (c?.opacity ?: def.opacity).coerceIn(ToolConfig.OPACITY_MIN, 1.0),
+            mask = com.xnotes.custom.masklayer.MaskState.fromId(c?.mask),
         )
         val stroke = Stroke(tool, config, emptyList(), s.speedScale, s.straight, s.smoothScale)
         s.samples?.let { stroke.setSamples(it.xs, it.ys, it.ps, it.ts, it.n, it.ws) }
@@ -1591,6 +1594,7 @@ class DocumentCodec(
                 "highlighter_alpha" -> c.highlighterAlpha = doubleOrNull(p)
                 "highlighter_inverse" -> c.highlighterInverse = boolOrNull(p)
                 "opacity" -> c.opacity = doubleOrNull(p)
+                "mask" -> c.mask = stringOrNull(p)
                 else -> p.skipValue()
             }
         }

@@ -475,6 +475,7 @@ class Stroke(
     }
 
     override fun paint(r: Renderer) {
+        if (config.mask.hidden) return
         if (cuts.isEmpty()) return paintInk(r)
         val region = clipRegion() ?: return
         r.save()
@@ -789,6 +790,7 @@ class Stroke(
     /** `p` within the swept disc: inside any sample's disc (catching the dot, ends and joins) or
      *  inside the ribbon body. */
     override fun contains(p: Pt): Boolean {
+        if (config.mask.hidden) return false
         if (cuts.isNotEmpty() && !CutEdges.keeps(cuts, p.x, p.y)) return false
         val g = geometry()
         for (i in 0 until g.pointCount) {
@@ -838,6 +840,7 @@ class Stroke(
 
     /** Cheap sample test after a bounding-box reject (spec 02 §5.1). */
     override fun intersectsCircle(cx: Double, cy: Double, radius: Double): Boolean {
+        if (config.mask.hidden) return false
         val s = pts
         if (s.n == 0) return false
         // Reject against the *raw* sample box (the smoothed geometry lags inward).
@@ -897,6 +900,7 @@ class Stroke(
      *  - two or more — a mid-stroke hole split it
      */
     fun erasedBy(cx: Double, cy: Double, radius: Double): List<Stroke>? {
+        if (config.mask.hidden) return null
         val s = pts
         if (s.n == 0) return null
         if (rawBounds().distanceTo(Pt(cx, cy)) > radius) return null

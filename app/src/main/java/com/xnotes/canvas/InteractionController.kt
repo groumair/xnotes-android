@@ -1364,7 +1364,7 @@ class InteractionController(
         // Capture content-px → dp scale now, so the speed pen judges gesture speed in
         // zoom- and density-independent dp regardless of how the stroke is later viewed.
         val speedScale = state.zoom / state.devicePxPerDp
-        val cfg0 = configFor(drawTool)
+        val cfg0 = com.xnotes.custom.masklayer.MaskLayer.styled(this, drawTool, configFor(drawTool))
         // SCALE off: normalise the stroke to its 100%-zoom size by dividing the spatial
         // dimensions by the draw-time zoom, so it draws at a constant on-screen thickness
         // whatever zoom you are at. Baked into the snapshot, so it is ordinary ink afterwards.
@@ -1414,6 +1414,7 @@ class InteractionController(
         dwellEligible = detectShapes && drawTool.isStroke && !straight &&
             !snapEngaged && !wandMode
         if (com.xnotes.custom.ephemeralpen.EphemeralPen.isArmed(this)) dwellEligible = false
+        if (com.xnotes.custom.masklayer.MaskLayer.isArmed(this)) dwellEligible = false
         if (dwellEligible) {
             dwellAnchor = downViewport
             armDwell()
@@ -3893,7 +3894,7 @@ class InteractionController(
         // A member picked brings its whole group along, from its own page: a group never spans pages.
         val onPages = picked.map { it.pageIndex }.distinct().asSequence()
             .flatMap { i -> state.document.pages.getOrNull(i)?.items.orEmpty().asSequence().map { Selected(i, it) } }
-        val items = com.xnotes.core.model.Groups.withMembers(picked, onPages.asIterable()) { it.item }
+        val items = com.xnotes.core.model.Groups.withMembers(picked, onPages.asIterable()) { it.item }.filterNot { com.xnotes.custom.masklayer.MaskLayer.isHidden(it.item) }
         // Items whose lifted state flips: those leaving the old selection (repainted back
         // into the cache) and those entering it (lifted out of it). Update the selection
         // first so the in-place repair below sees the new lifted set.

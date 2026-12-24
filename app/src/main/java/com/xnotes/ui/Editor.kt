@@ -3662,7 +3662,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         return com.xnotes.core.geometry.Rect(-i.left, -i.top, i.left + page.width + i.right, i.top + page.height + i.bottom)
     }
 
-    private fun refreshContent() {
+    internal fun refreshContent() {
         republishFlowIfStale()
         canUndo = history.canUndo
         canRedo = history.canRedo
@@ -7869,6 +7869,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         controller.setTool(armed)
         tool = armed
         com.xnotes.custom.ephemeralpen.EphemeralPen.onNativeToolSelected(this)
+        com.xnotes.custom.masklayer.MaskLayer.onToolSelected(this, armed)
     }
 
 
@@ -7890,13 +7891,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Arm [target], or if it is already armed, return to the previous tool (no-op if none yet). */
     private fun toggleTool(target: Tool) {
-        if (controller.tool == target) controller.previousTool?.let { selectTool(it) }
+        if (controller.tool == target) com.xnotes.custom.masklayer.MaskLayer.resuming(this) { controller.previousTool?.let { selectTool(it) } }
         else selectTool(target)
     }
 
     /** Switch to the single previous tool; no-op on a fresh launch with no previous tool. */
     private fun toggleToPreviousTool() {
-        controller.previousTool?.let { selectTool(it) }
+        com.xnotes.custom.masklayer.MaskLayer.resuming(this) { controller.previousTool?.let { selectTool(it) } }
     }
 
     /** Show the light or the dark appearance's swatches; the armed slot stays, so the ink becomes its partner. */
@@ -8148,6 +8149,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         regions: List<Pair<Page, Rect>>?,
         reshaped: List<Page> = emptyList(),
     ) {
+        com.xnotes.custom.masklayer.MaskLayer.syncAfterHistory(this)
         controller.clearSelection()
         val pages = state.document.pages
         if (reshaped.isNotEmpty()) {

@@ -119,6 +119,7 @@ data class ToolConfig(
     val opacityEnabled: Boolean = false,
     /** Ink opacity in [OPACITY_MIN, 1]. Only used when [opacityEnabled]. */
     val opacity: Double = 0.5,
+    val mask: com.xnotes.custom.masklayer.MaskState = com.xnotes.custom.masklayer.MaskState.NONE,
 ) {
     companion object {
         const val DEFAULT_MARKUP_INTENSITY = 0.9

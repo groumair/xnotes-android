@@ -7,4 +7,12 @@
     <string name="tool_mask_visibility">Maskable layer visibility</string>
     <string name="mask_layer_show">Show maskable layer</string>
     <string name="mask_layer_hide">Hide maskable layer</string>
+    <string name="caption_page_footer">Page footer</string>
+    <string name="page_footer_enabled">Show footer</string>
+    <string name="page_footer_left">Left</string>
+    <string name="page_footer_right">Right</string>
+    <string name="page_footer_none">None</string>
+    <string name="page_footer_title">Document title</string>
+    <string name="page_footer_date">Date</string>
+    <string name="page_footer_custom">Custom text</string>
 </resources>

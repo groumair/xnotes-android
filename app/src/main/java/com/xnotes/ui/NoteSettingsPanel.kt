@@ -567,6 +567,7 @@ private fun StylesPage(editor: Editor, s: StylesState, onImportTemplate: () -> U
 
     Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(palette.border.toComposeColor()))
     NewPageSize(editor)
+    com.xnotes.custom.pagefooter.PageFooterCard(editor)
 }
 
 /** The size of pages added to the note: the page before's, a named size turned either way, or Custom's sides. */

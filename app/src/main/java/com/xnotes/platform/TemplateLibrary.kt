@@ -487,6 +487,7 @@ object TemplateLibrary {
      * over. [minLine] is the thinnest line in content px, so a thumbnail's ruling stays visible.
      */
     fun paint(r: Renderer, doc: Document, page: Page, cover: Rect, region: Rect, minLine: Double = 0.0) {
+        com.xnotes.custom.pagefooter.PageFooterPainter.paint(r, doc, page, cover, region)
         val key = page.resolvedTemplate(doc)
         val t = template(doc, key) ?: return
         val mm = doc.dpi / 25.4
@@ -501,7 +502,9 @@ object TemplateLibrary {
                 Rect(paper.x / mm, paper.y / mm, paper.w / mm, paper.h / mm),
                 ink, accent, values,
             )
-            TemplatePainter.paint(r, layouts.layout(t, tp), mm, region, minLine, pictures(doc, key))
+            com.xnotes.custom.pagefooter.PageFooters.withRulingClip(r, doc, page, cover) {
+                TemplatePainter.paint(r, layouts.layout(t, tp), mm, region, minLine, pictures(doc, key))
+            }
         }
     }
 }

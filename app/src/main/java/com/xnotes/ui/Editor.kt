@@ -1846,6 +1846,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         view.genericMotion = { controller.onGenericMotion(it) }
         view.drawOverlay = { renderer, _ -> controller.drawOverlay(renderer); com.xnotes.custom.ephemeralpen.EphemeralPen.drawOverlay(this, renderer) }
         com.xnotes.custom.ephemeralpen.EphemeralPen.attach(this)
+        com.xnotes.custom.pagefooter.PageFooterController.attach(this)
         controller.frontInk = com.xnotes.canvas.FrontInk(state, view, pad)
         pad.onSurfaceLost = { controller.frontInk?.surfaceLost() }
         view.debugOverlay.frontHud = { controller.frontInk?.hud }
@@ -4164,7 +4165,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun readStoredNote(uri: String, name: String? = null, timing: DocumentCodec.ReadTiming? = null, ask: Boolean = false): Document? {
         val u = android.net.Uri.parse(uri)
         if (DocumentKind.ofName(name ?: queryDisplayName(u).orEmpty()) != DocumentKind.PDF) {
-            return appContext.contentResolver.openInputStream(u)?.use { codec.read(it, pdfDir, imageDir, timing) }
+            return appContext.contentResolver.openInputStream(u)?.use { codec.read(it, pdfDir, imageDir, timing) }?.also { it.displayName = name ?: queryDisplayName(u); it.created = settleCreated(uri, it.created) }
         }
         // Under the file's lock, so a read never meets an export being copied over the file.
         return com.xnotes.platform.PdfExports.locked(uri) {
@@ -4174,7 +4175,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                 val input = java.io.BufferedInputStream(java.nio.channels.Channels.newInputStream(note), 64 * 1024)
                 codec.read(input, pdfDir, imageDir, timing)
             } ?: pagesOfPdf(u, ask)
-        }
+        }?.also { it.displayName = name ?: queryDisplayName(u); it.created = settleCreated(uri, it.created) }
     }
 
     /**
@@ -6644,6 +6645,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         // What the bundle unpacks to goes in [temp] when the caller brings one: an export that outlives
         // this editor's activity must not sit in the dirs the next editor empties.
         val doc = java.io.FileInputStream(note).use { codec.read(it, temp ?: pdfDir, temp ?: imageDir) }
+        doc.displayName = pdfName
         val src = doc.pdfFile?.let { com.xnotes.platform.PdfSource.create(it) }
         try {
             val stem = DocumentKind.stripSuffix(pdfName)
@@ -8930,6 +8932,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         sub.style = state.document.style // carry the note's "all pages" style into the subset export
         sub.templates = state.document.templates
         sub.templatePackages = state.document.templatePackages
+        com.xnotes.custom.pagefooter.PageFooters.carry(state.document, sub)
         // A private source per export, see [exportPdf]. The shared PDF file is read-only and owned
         // by the open document, so closing src won't delete it.
         val src = sub.pdfFile?.let { com.xnotes.platform.PdfSource.create(it) }

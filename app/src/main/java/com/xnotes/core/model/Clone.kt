@@ -83,6 +83,7 @@ fun Document.deepCopy(measurer: TextMeasurer): Document = Document(
     templates = templates,
     templatePackages = templatePackages,
     newPageSize = newPageSize,
+    footer = footer,
 )
 
 /**
@@ -116,4 +117,5 @@ fun Document.snapshot(): Document = Document(
     templates = templates,
     templatePackages = templatePackages,
     newPageSize = newPageSize,
+    footer = footer,
 )

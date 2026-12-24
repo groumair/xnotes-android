@@ -325,6 +325,7 @@ class DocumentCodec(
         writeStyle(j, doc.style)
         writeMargins(j, doc.margins)
         doc.newPageSize?.let { writeNewPageSize(j, it) }
+        com.xnotes.custom.pagefooter.PageFooterCodec.write(j, doc.footer)
         j.endObject()
     }
 
@@ -878,6 +879,7 @@ class DocumentCodec(
         doc.style = m.style
         doc.margins = m.margins
         doc.newPageSize = m.newPageSize
+        doc.footer = m.footer
 
         if (m.hasPdf) {
             doc.pdfFile = pdfFile
@@ -954,6 +956,7 @@ class DocumentCodec(
         var style = PageStyle()
         var margins = PageMargins()
         var newPageSize: PageSizeChoice? = null
+        var footer = com.xnotes.custom.pagefooter.PageFooter()
         val bookmarks = ArrayList<Bookmark>()
         val pages = ArrayList<Page>()
         val pageImages = ArrayList<Triple<Page, List<Pending>, GlueRead>>()
@@ -1056,6 +1059,7 @@ class DocumentCodec(
                 "style" -> m.style = parseStyle(p)
                 "margins" -> m.margins = parseMargins(p)
                 "new_page_size" -> m.newPageSize = parseNewPageSize(p)
+                "footer" -> m.footer = com.xnotes.custom.pagefooter.PageFooterCodec.read(p)
                 "bookmarks" -> parseBookmarks(p, m.bookmarks)
                 "pages" -> parsePages(p, m)
                 else -> p.skipValue()

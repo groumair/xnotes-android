@@ -1,5 +1,6 @@
 package com.xnotes.custom.pagefooter
 
+import com.xnotes.core.geometry.Pt
 import com.xnotes.core.geometry.Rect
 import com.xnotes.core.model.Document
 import com.xnotes.core.model.Page
@@ -43,8 +44,9 @@ object PageFooters {
 
     /**
      * [cover] with the footer band taken off the bottom, or [cover] itself when the page has none.
-     * Used to clip the ruling, never as the template's paper: that paper must stay [cover] so
-     * margins keep their original size and the lines stay out of them unless the template extends.
+     * Used as the footer's geometry, never as the template's paper: that paper must stay [cover] so
+     * a template's own inner margins keep their size. Host-added page margins are clipped separately
+     * by [rulingBounds] / [withRulingClip].
      */
     fun writingArea(doc: Document, page: Page, cover: Rect): Rect {
         if (!shownOn(doc, page)) return cover
@@ -53,16 +55,48 @@ object PageFooters {
         return Rect(cover.x, cover.y, cover.w, cover.h - h)
     }
 
-    /** Clip [block] to [writingArea] when the footer is shown; otherwise run it unchanged. */
+    /**
+     * Where a template may draw, in page-local content px. Blank notes keep the pattern inside the
+     * page's content box so host-added margins stay the paper colour; an imported PDF page returns
+     * null so its extra paper can still be ruled. When a footer is shown the band is taken off too.
+     */
+    fun rulingBounds(doc: Document, page: Page, cover: Rect): Rect? {
+        val footer = if (shownOn(doc, page)) writingArea(doc, page, cover) else null
+        if (page.pdfPage != null) return footer
+        val content = Rect(0.0, 0.0, page.width, page.height)
+        return if (footer != null) intersect(content, footer) ?: content else content
+    }
+
+    /**
+     * Clip [block] to [rulingBounds]. Both [Renderer.clipRect] and [Renderer.clipPolygon] are applied:
+     * the screen honours the rectangle, PDF export honours the polygon.
+     */
     fun withRulingClip(r: Renderer, doc: Document, page: Page, cover: Rect, block: () -> Unit) {
-        if (!shownOn(doc, page)) {
+        val bounds = rulingBounds(doc, page, cover)
+        if (bounds == null) {
             block()
             return
         }
         r.withSave {
-            r.clipRect(writingArea(doc, page, cover))
+            r.clipRect(bounds)
+            r.clipPolygon(
+                listOf(
+                    Pt(bounds.left, bounds.top),
+                    Pt(bounds.right, bounds.top),
+                    Pt(bounds.right, bounds.bottom),
+                    Pt(bounds.left, bounds.bottom),
+                ),
+            )
             block()
         }
+    }
+
+    private fun intersect(a: Rect, b: Rect): Rect? {
+        val l = maxOf(a.left, b.left)
+        val t = maxOf(a.top, b.top)
+        val r = minOf(a.right, b.right)
+        val btm = minOf(a.bottom, b.bottom)
+        return if (r > l && btm > t) Rect(l, t, r - l, btm - t) else null
     }
 
     fun band(doc: Document, page: Page, cover: Rect): Rect? {

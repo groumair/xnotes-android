@@ -1,7 +1,9 @@
 package com.xnotes.custom.pagefooter
 
 import com.xnotes.core.FakeImageCodec
+import com.xnotes.core.FakeRenderer
 import com.xnotes.core.FakeTextMeasurer
+import com.xnotes.core.geometry.Pt
 import com.xnotes.core.geometry.Rect
 import com.xnotes.core.model.Document
 import com.xnotes.core.model.Page
@@ -136,6 +138,71 @@ class PageFooterTest {
 
         doc.displayName = "Scan.pdf"
         assertFalse(PageFooters.shownOn(doc, page))
+    }
+
+    @Test fun rulingBoundsKeepsHostMarginsBlank() {
+        val doc = note()
+        val page = doc.pages[0]
+        val cover = Rect(-40.0, -20.0, page.width + 80.0, page.height + 50.0)
+        val bounds = PageFooters.rulingBounds(doc, page, cover)!!
+        assertEquals(0.0, bounds.x, 0.0)
+        assertEquals(0.0, bounds.y, 0.0)
+        assertEquals(page.width, bounds.w, 0.0)
+        assertEquals(page.height, bounds.h, 0.0)
+    }
+
+    @Test fun rulingBoundsStillStopsAboveTheFooter() {
+        val doc = note()
+        doc.footer = PageFooter(enabled = true)
+        val page = doc.pages[0]
+        val cover = Rect(0.0, 0.0, page.width, page.height)
+        val bounds = PageFooters.rulingBounds(doc, page, cover)!!
+        val band = PageFooters.band(doc, page, cover)!!
+        assertEquals(0.0, bounds.x, 0.0)
+        assertEquals(0.0, bounds.y, 0.0)
+        assertEquals(page.width, bounds.w, 0.0)
+        assertEquals(band.top, bounds.bottom, 1e-6)
+        val margined = Rect(-40.0, -20.0, page.width + 80.0, page.height + 50.0)
+        val clipped = PageFooters.rulingBounds(doc, page, margined)!!
+        assertEquals(0.0, clipped.x, 0.0)
+        assertEquals(page.width, clipped.w, 0.0)
+        assertTrue(clipped.bottom <= PageFooters.band(doc, page, margined)!!.top + 1e-6)
+        assertTrue(clipped.right <= page.width + 1e-6)
+        assertTrue(clipped.left >= 0.0)
+    }
+
+    @Test fun rulingBoundsLeavesPdfMarginsToTheTemplate() {
+        val doc = note()
+        val page = doc.pages[0]
+        page.pdfPage = 0
+        val cover = Rect(-40.0, -20.0, page.width + 80.0, page.height + 50.0)
+        assertEquals(null, PageFooters.rulingBounds(doc, page, cover))
+    }
+
+    @Test fun withRulingClipAppliesRectAndPolygon() {
+        val doc = note()
+        val page = doc.pages[0]
+        val cover = Rect(-40.0, -20.0, page.width + 80.0, page.height + 50.0)
+        val r = FakeRenderer()
+        var ran = false
+        PageFooters.withRulingClip(r, doc, page, cover) { ran = true }
+        assertTrue(ran)
+        val bounds = PageFooters.rulingBounds(doc, page, cover)!!
+        assertEquals(listOf(bounds), r.clips)
+        assertEquals(1, r.polygonClips.size)
+        assertEquals(Pt(bounds.left, bounds.top), r.polygonClips[0][0])
+        assertEquals(Pt(bounds.right, bounds.bottom), r.polygonClips[0][2])
+    }
+
+    @Test fun withRulingClipDoesNotClipAPdfPage() {
+        val doc = note()
+        val page = doc.pages[0]
+        page.pdfPage = 0
+        val r = FakeRenderer()
+        PageFooters.withRulingClip(r, doc, page, Rect(-40.0, -20.0, page.width + 80.0, page.height + 50.0)) {}
+        assertTrue(r.clips.isEmpty())
+        assertTrue(r.polygonClips.isEmpty())
+        assertFalse(r.ops.contains("save"))
     }
 
     @Test fun writingAreaStopsAboveTheBand() {

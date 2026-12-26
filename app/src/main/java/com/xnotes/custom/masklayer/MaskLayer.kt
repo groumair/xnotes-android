@@ -11,6 +11,7 @@ import com.xnotes.core.model.Page
 import com.xnotes.core.model.Stroke
 import com.xnotes.core.tools.Tool
 import com.xnotes.core.tools.ToolConfig
+import com.xnotes.custom.toolcolors.ToolColors
 import com.xnotes.ui.Editor
 import java.util.WeakHashMap
 
@@ -68,16 +69,19 @@ object MaskLayer {
         val session = sessionOf(editor)
         if (session.hidden) toggleVisibility(editor)
         if (editor.wandEnabled) editor.toggleWand()
-        com.xnotes.custom.ephemeralpen.EphemeralPen.disarm(editor)
-        session.arming = true
-        editor.selectTool(Tool.PEN)
-        session.arming = false
-        session.armed = true
+        ToolColors.switching(editor) {
+            com.xnotes.custom.ephemeralpen.EphemeralPen.disarm(editor)
+            session.arming = true
+            editor.selectTool(Tool.PEN)
+            session.arming = false
+            session.armed = true
+        }
         editor.view.requestRender()
     }
 
     fun disarm(editor: Editor) {
         sessions[editor.controller]?.armed = false
+        ToolColors.onPenModeChanged(editor)
         editor.view.requestRender()
     }
 
@@ -87,6 +91,7 @@ object MaskLayer {
         if (session.resuming && tool == Tool.PEN) return
         if (tool == Tool.ERASER) return
         session.armed = false
+        ToolColors.onPenModeChanged(editor)
     }
 
     fun resuming(editor: Editor, block: () -> Unit) {
@@ -120,7 +125,7 @@ object MaskLayer {
         val hide = !session.hidden
         if (hide) {
             editor.controller.clearSelection()
-            if (session.armed) session.armed = false
+            if (session.armed) disarm(editor)
         }
         session.hidden = hide
         val target = if (hide) MaskState.HIDDEN else MaskState.SHOWN

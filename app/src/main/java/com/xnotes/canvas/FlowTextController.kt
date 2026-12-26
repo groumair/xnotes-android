@@ -452,7 +452,7 @@ class FlowTextController(
     private fun typingStyle(): CharStyle {
         val flow = surface.flow
         val s = (if (active) pendingStyle ?: FlowEditor(flow).charStyleAt(selection.end) else FlowEditor(flow).charStyleAt(flow.endPos()))
-        return CharStyle(bold = s.bold, italic = s.italic, color = s.color, sizePt = s.sizePt, face = s.face)
+        return CharStyle(bold = s.bold, italic = s.italic, color = com.xnotes.custom.toolcolors.ToolColors.fontColor(state.document, box, s.color), sizePt = s.sizePt, face = s.face)
     }
 
     /** An empty prose line the caret lands on types in [style], so a new line keeps the colour and font in use. */

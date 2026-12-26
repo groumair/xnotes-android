@@ -148,6 +148,7 @@ private fun resetPage(s: PrefsState, c: PrefCategory) {
                 startFullscreen = d.startFullscreen,
                 openInTabs = d.openInTabs,
                 keepScreenOn = d.keepScreenOn,
+                toolColorMemory = d.toolColorMemory,
                 sideMargin = d.sideMargin,
                 hidePageBorders = d.hidePageBorders,
                 minZoomEnabled = d.minZoomEnabled,
@@ -499,6 +500,7 @@ private fun notesGroups(s: PrefsState): List<PrefGroup> {
                 switchItem(stringResource(R.string.pref_keep_screen_on_title), p.keepScreenOn, stringResource(R.string.pref_keep_screen_on_desc)) {
                     s.update(p.copy(keepScreenOn = it))
                 },
+                com.xnotes.custom.toolcolors.ToolColorPreference.item(s),
             ),
         ),
         PrefGroup(

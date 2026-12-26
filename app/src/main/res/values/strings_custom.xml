@@ -40,4 +40,6 @@
     <string name="free_table_split_cols">Split columns</string>
     <string name="free_table_split_rows">Split rows</string>
     <string name="free_table_cannot_move">Can\'t move a row or column that crosses a merged cell</string>
+    <string name="pref_tool_color_memory">Remember each tool\'s colour</string>
+    <string name="pref_tool_color_memory_desc">Picking a tool brings back the last colour used with it, separately in each document</string>
 </resources>

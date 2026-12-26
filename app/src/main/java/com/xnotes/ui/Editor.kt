@@ -1138,6 +1138,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         onSelectionChanged = { selected -> hasSelection = selected; flowSelTick++; refreshTextBar() },
         onToolChanged = { t ->
             tool = t
+            com.xnotes.custom.toolcolors.ToolColors.onToolChanged(this)
             if (t != Tool.TEXT) {
                 endTableEdit()
                 tableMenu = null
@@ -3041,6 +3042,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         palette = buildPalette(p)
         com.xnotes.platform.AppNightMode.follow(appContext, p.uiAppearance)
         useSwatchesFor(dark = resolvedAppearance(p) != "light")
+        com.xnotes.custom.toolcolors.ToolColors.configure(this, p.toolColorMemory)
         cornerStyle = p.cornerStyle
         toolbarLook = p.toolbarLook
         glassLook = com.xnotes.ui.glass.GlassLook.of(p)
@@ -3473,6 +3475,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     fun saveBoxDefaults(defaults: com.xnotes.core.model.BoxDefaults) {
         if (boxDefaults == defaults) return
+        com.xnotes.custom.toolcolors.ToolColors.onBoxDefaults(this, defaults)
         boxDefaults = defaults
         controller.boxDefaults = defaults
         settings = settings.copy(textBox = defaults.takeIf { it != factoryBox })
@@ -7857,6 +7860,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         adoptOpenPdf(doc) // outgoing note's PDF source is now closed; delete its temp file
         history.clear()
         com.xnotes.custom.ephemeralpen.EphemeralPen.clear(this)
+        com.xnotes.custom.toolcolors.ToolColors.onDocumentShown(this)
         state.invalidateAllCaches()
         state.relayout()
         installInitialView(doc.path) // this note's remembered view, or fit width — never the last note's
@@ -7923,6 +7927,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         // swatches double as the text colour control.
         controller.pickInk(toolbarColors[index.coerceIn(0, toolbarColors.lastIndex)])
         refreshTextBar()
+        com.xnotes.custom.toolcolors.ToolColors.onColorPicked(this)
     }
 
     /** Live swatch recolour while the picker is open: applies to the canvas but does *not* yet
@@ -7937,6 +7942,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (index !in toolbarColors.indices) return
         toolbarColors = toolbarColors.toMutableList().also { it[index] = color }
         if (index == activeColorIndex) controller.inkColor = color
+        com.xnotes.custom.toolcolors.ToolColors.onColorPicked(this)
     }
 
     override val hostToolbarColorCount: Int get() = toolbarColorCount
@@ -9306,6 +9312,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun flowToggleStrike() = flowToggleStyle({ it.strike }) { s, v -> s.copy(strike = v) }
     /** On a selected box these three change its base style, so headings and later typing follow. */
     fun flowSetCharColor(c: Rgba?) {
+        com.xnotes.custom.toolcolors.ToolColors.onFontColor(this, c)
         styledBox()?.let { box -> return rebaseBox(box) { it.copy(color = c) } }
         flowSetChar { it.copy(color = c) }
     }
@@ -10769,6 +10776,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         flushAutosave()
         autosaveUri = null
         state.document = blankDocument().also { stampNewNoteDefaults(it) }
+        com.xnotes.custom.toolcolors.ToolColors.onDocumentShown(this)
         rebuildPdfSource() // close the outgoing note's PDF source (a blank note has none)
         adoptOpenPdf(state.document) // and reclaim its temp PDF file now it's released
         history.clear()

@@ -3157,7 +3157,7 @@ class InteractionController(
         textDragRect = null
         mode = PointerMode.IDLE
         if (state.pageRects.getOrNull(pi) == null) return
-        val d = boxDefaults
+        val d = com.xnotes.custom.toolcolors.ToolColors.boxDefaults(state.document, boxDefaults)
         val startLocal = state.toPageSpace(pi, textDragStart)
         val rect = Rect.fromPoints(startLocal, state.toPageSpace(pi, content))
         val item = if (rect.w * state.zoom >= TEXT_DRAG_SLOP) {

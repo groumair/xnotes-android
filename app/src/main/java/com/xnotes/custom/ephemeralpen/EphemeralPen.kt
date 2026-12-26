@@ -8,6 +8,7 @@ import com.xnotes.core.model.Document
 import com.xnotes.core.model.Stroke
 import com.xnotes.core.pal.Renderer
 import com.xnotes.core.tools.Tool
+import com.xnotes.custom.toolcolors.ToolColors
 import com.xnotes.ui.Editor
 import java.util.WeakHashMap
 
@@ -51,16 +52,19 @@ object EphemeralPen {
 
     fun arm(editor: Editor) {
         val session = sessions[editor.controller] ?: return
-        session.arming = true
-        editor.selectTool(Tool.PEN)
-        session.arming = false
-        session.armed = true
+        ToolColors.switching(editor) {
+            session.arming = true
+            editor.selectTool(Tool.PEN)
+            session.arming = false
+            session.armed = true
+        }
         editor.view.requestRender()
     }
 
     fun disarm(editor: Editor) {
         sessions[editor.controller]?.armed = false
         clear(editor)
+        ToolColors.onPenModeChanged(editor)
     }
 
     fun clear(editor: Editor) {

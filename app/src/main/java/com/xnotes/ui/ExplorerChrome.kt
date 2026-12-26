@@ -425,6 +425,7 @@ internal fun ViewOptionsMenu(
                             modifier = Modifier.width(PICKER_WIDTH).height(32.dp),
                         )
                     }
+                    com.xnotes.custom.home.FolderSizeOption()
                 }
             }
             if (layout == ExplorerLayout.LIST) {

@@ -79,8 +79,8 @@ import java.time.YearMonth
 
 /** Columns the grid shows at [size], from the screen's width so folding the sidebar never reflows it. */
 internal fun gridColumns(screenWidthDp: Int, size: TileSize): Int {
-    val tile = when (size) { TileSize.S -> 180f; TileSize.M -> 240f; TileSize.L -> 320f; TileSize.XL -> 420f }
-    return Math.round(screenWidthDp / tile).coerceIn(1, 10)
+    val tile = when (size) { TileSize.XXS -> 95f; TileSize.XS -> 130f; TileSize.S -> 180f; TileSize.M -> 240f; TileSize.L -> 320f; TileSize.XL -> 420f }
+    return Math.round(screenWidthDp / tile).coerceIn(1, 16)
 }
 
 /** Columns the gallery shows at [size]: as many upright pages as stand side by side in [width], the explorer's beside the rail. */
@@ -89,11 +89,11 @@ internal fun galleryColumns(width: Dp, size: TileSize): Int {
     return ((width + GALLERY_GAP) / (page + GALLERY_GAP)).toInt().coerceAtLeast(1)
 }
 
-internal fun galleryShelf(size: TileSize): Dp = when (size) { TileSize.S -> 170.dp; TileSize.M -> 220.dp; TileSize.L -> 290.dp; TileSize.XL -> 380.dp }
+internal fun galleryShelf(size: TileSize): Dp = when (size) { TileSize.XXS -> 130.dp; TileSize.XS -> 150.dp; TileSize.S -> 170.dp; TileSize.M -> 220.dp; TileSize.L -> 290.dp; TileSize.XL -> 380.dp }
 
 private val GALLERY_GAP = 28.dp
 
-internal fun timelineCard(size: TileSize): Dp = when (size) { TileSize.S -> 110.dp; TileSize.M -> 140.dp; TileSize.L -> 180.dp; TileSize.XL -> 230.dp }
+internal fun timelineCard(size: TileSize): Dp = when (size) { TileSize.XXS -> 80.dp; TileSize.XS -> 95.dp; TileSize.S -> 110.dp; TileSize.M -> 140.dp; TileSize.L -> 180.dp; TileSize.XL -> 230.dp }
 
 /**
  * Grid: the chip row, the top folder's pinned notes on a shelf, folders in a row of chips (or mixed in as cards),
@@ -115,7 +115,7 @@ internal fun GridBody(b: ExplorerBody, state: LazyGridState, columns: Int, chips
             item(key = "pinned", span = { GridItemSpan(maxLineSpan) }, contentType = "pinned") { PinnedShelf(b, whole = b.view.thumb == ThumbShape.PAGE) }
         }
         if (b.folders.isNotEmpty()) {
-            items(b.folders, key = { it.documentUri }, contentType = { "folder" }) { FolderChipTile(b, it) }
+            item(key = "folderShelf", span = { GridItemSpan(maxLineSpan) }, contentType = "folders") { com.xnotes.custom.home.FolderShelf(b) }
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "gap") { Spacer(Modifier.height(4.dp)) }
         }
         b.groups.forEach { g ->
@@ -125,7 +125,7 @@ internal fun GridBody(b: ExplorerBody, state: LazyGridState, columns: Int, chips
                 }
             }
             items(g.items, key = { it.documentUri }, contentType = { if (it.isDir) "folderCard" else "file" }) { e ->
-                if (e.isDir) FolderCardTile(b, e) else GridFileTile(b, e)
+                if (e.isDir) com.xnotes.custom.home.FolderCard(b, e) else GridFileTile(b, e)
             }
         }
     }
@@ -150,6 +150,7 @@ internal fun ListBody(
             item(key = "pinned", contentType = "pinned") { PinnedShelf(b, whole = false, Modifier.padding(top = 4.dp, bottom = 8.dp)) }
         }
         item(key = "columnHeads", contentType = "columnHeads") {
+            if (wide) {
             Row(Modifier.fillMaxWidth().height(36.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 ColumnHead(stringResource(R.string.sort_name), ExplorerSortKey.NAME, b, onSort, Modifier.weight(1f).padding(start = inset))
                 if (wide) {
@@ -162,9 +163,10 @@ internal fun ListBody(
                 Spacer(Modifier.width(40.dp))
             }
             Hairline()
+            }
         }
         items(b.folders, key = { it.documentUri }, contentType = { "row" }) { e ->
-            ListRow(b, e, wide)
+            com.xnotes.custom.home.HomeListRow(b, e)
             Hairline()
         }
         b.groups.forEach { g ->
@@ -174,7 +176,7 @@ internal fun ListBody(
                 }
             }
             items(g.items, key = { it.documentUri }, contentType = { "row" }) { e ->
-                ListRow(b, e, wide)
+                com.xnotes.custom.home.HomeListRow(b, e)
                 Hairline()
             }
         }
@@ -231,7 +233,7 @@ internal fun GalleryBody(b: ExplorerBody, state: LazyGridState, columns: Int, ch
             if (b.folders.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }, contentType = "folders") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        b.folders.forEach { GalleryFolderChip(b, it) }
+                        b.folders.forEach { com.xnotes.custom.home.FolderTile(b, it) }
                     }
                 }
             }
@@ -242,7 +244,7 @@ internal fun GalleryBody(b: ExplorerBody, state: LazyGridState, columns: Int, ch
                     }
                 }
                 items(g.items, key = { it.documentUri }, contentType = { if (it.isDir) "folder" else "page" }) { e ->
-                    if (e.isDir) FolderCardTile(b, e) else GalleryItem(b, e, shelf)
+                    if (e.isDir) com.xnotes.custom.home.FolderCard(b, e) else GalleryItem(b, e, shelf)
                 }
             }
         }

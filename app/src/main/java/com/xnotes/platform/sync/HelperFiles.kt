@@ -19,7 +19,7 @@ internal object HelperFiles {
                 val merged = HelperMerge.lines(base?.let(::lines), lines(mine), lines(theirs))
                 if (merged.isEmpty()) "" else merged.joinToString("\n", postfix = "\n")
             }
-            "pins.json" -> {
+            "pins.json", "favorites.json" -> {
                 val merged = HelperMerge.lists(base?.let(::pins), pins(mine), pins(theirs))
                 JSONObject().put("version", 1).put("pins", JSONArray(merged)).toString()
             }

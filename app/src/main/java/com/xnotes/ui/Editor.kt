@@ -5685,6 +5685,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val to = documentKey(newUri)
         tabsOrNull?.moved(oldUri, newUri, newName)
         if (oldUri != newUri) repin(oldUri, newUri)
+        if (oldUri != newUri) com.xnotes.custom.home.Favorites.moved(this, oldUri, newUri)
         if (oldUri != newUri) {
             createdStore.rekeyTree(from, to)
             viewStates.rekeyTree(from, to)
@@ -5788,6 +5789,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         invalidateThumb(docUri)
         dropPinsWithin(docUri)
         dropRecentsWithin(docUri)
+        com.xnotes.custom.home.Favorites.drop(this, docUri)
     }
 
     /** Drop every pin at or under [docUri], a deleted or trashed folder. */
@@ -7145,6 +7147,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Re-reads [notePins] for the current root, which another device may have changed. IO. */
     fun loadNotePins() {
         notePins = browseRoot?.let { readNotePins(it) }.orEmpty()
+        com.xnotes.custom.home.Favorites.load(this)
     }
 
     private fun readNotePins(root: String): List<String> = runCatching {

@@ -17,6 +17,8 @@ enum class ExplorerLayout(val id: String) {
 
 /** How big the explorer draws its tiles; each step is fewer, larger columns. */
 enum class TileSize(val id: String) {
+    XXS("xxs"),
+    XS("xs"),
     S("s"),
     M("m"),
     L("l"),

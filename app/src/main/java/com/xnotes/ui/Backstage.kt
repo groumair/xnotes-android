@@ -340,7 +340,7 @@ private fun BackstageContent(
     val syncAlert by remember { com.xnotes.platform.sync.SyncEngine.state.map { it.needsYou }.distinctUntilChanged().flowOn(Dispatchers.Default) }.collectAsState(false)
     // Hidden from the sidebar, Sync still shows while something there needs the user.
     val sync = if (prefs.sidebarSync || syncAlert) syncAlert else null
-    val nav = remember(view, shownColors, activeColor, pins, activePin, trashCount, showRecent, recentActive, sync) {
+    val nav = remember(view, shownColors, activeColor, pins, activePin, trashCount, showRecent, recentActive, sync, explorerFolder, explorerRecent, explorerColor) {
         SidebarNav(
             view = view,
             homeSelected = view == BackstageView.HOME && activePin < 0 && activeColor == null && !recentActive,
@@ -360,6 +360,11 @@ private fun BackstageContent(
             onForgetColor = { c -> scope.launch { withContext(Dispatchers.IO) { editor.setColorName(c, null) } } },
             onOpenPin = { selectView(BackstageView.HOME); explorerNav = ExplorerNav(it.uri) },
             onUnpin = { editor.unpinFolder(it.uri) },
+            tree = {
+                com.xnotes.custom.home.FolderTree(editor, explorerFolder.takeIf { explorerColor == null && !explorerRecent }) { uri ->
+                    selectView(BackstageView.HOME); explorerNav = ExplorerNav(uri)
+                }
+            },
         )
     }
     renamingColor?.let { c -> ColorNameDialog(editor, c) { renamingColor = null } }
@@ -483,6 +488,7 @@ private class SidebarNav(
     val onForgetColor: (Rgba) -> Unit,
     val onOpenPin: (PinnedFolder) -> Unit,
     val onUnpin: (PinnedFolder) -> Unit,
+    val tree: @Composable () -> Unit,
 )
 
 /** The full sidebar, drawn on the surface its caller gives it: a floating sheet on wide screens, a slide-over drawer on phones. */
@@ -506,6 +512,8 @@ private fun BackstageSidebar(modifier: Modifier, nav: SidebarNav, onCollapse: ()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Command(XnotesIcons.home, stringResource(R.string.home), selected = nav.homeSelected) { nav.onHome() }
             nav.recent?.let { on -> Command(XnotesIcons.clock, stringResource(R.string.recent), selected = on) { nav.onRecent() } }
+            Command(XnotesIcons.heart, stringResource(R.string.favorites), selected = nav.activeColor == com.xnotes.custom.home.Favorites.FILTER) { nav.onOpenColor(com.xnotes.custom.home.Favorites.FILTER) }
+            nav.tree()
             if (nav.colors.isNotEmpty()) {
                 SidebarLabel(stringResource(R.string.toolbar_colours))
                 nav.colors.forEach { (color, name) ->
@@ -564,6 +572,7 @@ private fun BackstageRail(modifier: Modifier, nav: SidebarNav, onExpand: () -> U
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             RailItem(XnotesIcons.home, stringResource(R.string.home), selected = nav.homeSelected) { nav.onHome() }
             nav.recent?.let { on -> RailItem(XnotesIcons.clock, stringResource(R.string.recent), selected = on) { nav.onRecent() } }
+            RailItem(XnotesIcons.heart, stringResource(R.string.favorites), selected = nav.activeColor == com.xnotes.custom.home.Favorites.FILTER) { nav.onOpenColor(com.xnotes.custom.home.Favorites.FILTER) }
             if (nav.pins.isNotEmpty()) Spacer(Modifier.height(8.dp))
             nav.pins.forEachIndexed { i, pin ->
                 key(pin.uri) {
@@ -1077,6 +1086,7 @@ private fun ExplorerSection(
     val stack = remember(root) { mutableStateListOf<Pair<String, String>>() }
     val currentDocId = if (stack.isEmpty()) rootDocId else stack.last().first
     var refreshKey by remember(root) { mutableIntStateOf(0) }
+    LaunchedEffect(refreshKey) { com.xnotes.custom.home.FolderTreeState.refresh() }
     var fieldError by remember(root) { mutableStateOf<String?>(null) }
     var renaming by remember(root) { mutableStateOf<BrowseEntry?>(null) }
     val selection = remember(root) { mutableStateListOf<BrowseEntry>() }
@@ -1227,10 +1237,10 @@ private fun ExplorerSection(
         delay(250) // debounce keystrokes before walking the tree
         value = withContext(Dispatchers.IO) { editor.searchNotes(root, currentDocId, trimmed) }
     }
-    val colorResults by produceState<List<BrowseEntry>?>(null, root, colorFilter, refreshKey, editor.tabs.homeEpoch, editor.treeVersion) {
+    val colorResults by produceState<List<BrowseEntry>?>(null, root, colorFilter, refreshKey, editor.tabs.homeEpoch, editor.treeVersion, com.xnotes.custom.home.Favorites.paths) {
         val c = colorFilter ?: run { value = emptyList(); return@produceState }
         value = null
-        value = withContext(Dispatchers.IO) { editor.findByColor(root, c) }
+        value = withContext(Dispatchers.IO) { com.xnotes.custom.home.Favorites.entriesOr(editor, root, c) { editor.findByColor(root, c) } }
     }
     val timeline by produceState<TreeFiles?>(null, root, currentDocId, includeSubfolders, refreshKey, editor.tabs.homeEpoch, editor.treeVersion, layout == ExplorerLayout.TIMELINE) {
         if (layout != ExplorerLayout.TIMELINE) return@produceState
@@ -1574,7 +1584,7 @@ private fun ExplorerSection(
     LaunchedEffect(opError) { opError?.let { editor.say(it); opError = null } }
     val empty = when {
         colorFilter != null && colorResults == null -> EmptyState(stringResource(R.string.finding))
-        colorFilter != null && colorResults!!.isEmpty() -> EmptyState(stringResource(R.string.nothing_this_colour), EmptyArt.SEARCH)
+        colorFilter != null && colorResults!!.isEmpty() -> EmptyState(stringResource(if (colorFilter == com.xnotes.custom.home.Favorites.FILTER) R.string.favorites_empty else R.string.nothing_this_colour), EmptyArt.SEARCH)
         searching && results == null -> EmptyState(stringResource(R.string.searching))
         searching && results!!.isEmpty() -> EmptyState(stringResource(R.string.no_notes_match, trimmed), EmptyArt.SEARCH)
         showRecent && recents == null -> EmptyState(stringResource(R.string.loading))
@@ -1608,8 +1618,9 @@ private fun ExplorerSection(
     val floatFill = palette.surface.toComposeColor()
     val floatEdge = palette.border.toComposeColor()
     // The chip row is the files' first row, so it scrolls away with them; under the pinned selection bar it stays empty.
-    val chipRow: @Composable (Dp) -> Unit = { height ->
-        Box(Modifier.fillMaxWidth().height(height).padding(top = 8.dp)) {
+    val chipRow: @Composable (Dp) -> Unit = { _ ->
+        val chipH = com.xnotes.custom.home.HomeLook.chipHeight(layout == ExplorerLayout.TIMELINE, clipboard != null, selection.isNotEmpty())
+        Box(Modifier.fillMaxWidth().height(chipH).padding(top = if (chipH > 0.dp) 8.dp else 0.dp)) {
             if (selection.isEmpty()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     FittedChipRow(Modifier.weight(1f)) { labelled ->
@@ -1626,7 +1637,7 @@ private fun ExplorerSection(
                                 }
                             }
                             ExplorerChip(stringResource(R.string.include_subfolders), includeSubfolders, icon = XnotesIcons.folder) { includeSubfolders = !includeSubfolders }
-                        } else if (layout != ExplorerLayout.LIST && layout != ExplorerLayout.COLUMNS && !showRecent) {
+                        } else if (layout != ExplorerLayout.LIST && layout != ExplorerLayout.COLUMNS && !showRecent && !com.xnotes.custom.home.HomeLook.hideSort) {
                             var sortOpen by remember { mutableStateOf(false) }
                             Box {
                                 ExplorerChip(sortLabel(view.sortKey), true, icon = XnotesIcons.sort, trailing = if (view.descending) XnotesIcons.arrowDown else XnotesIcons.arrowUp, labelled = labelled) { sortOpen = true }
@@ -1636,7 +1647,7 @@ private fun ExplorerSection(
                                 }
                             }
                         }
-                        if (layout != ExplorerLayout.TIMELINE && layout != ExplorerLayout.COLUMNS && !showRecent) {
+                        if (layout != ExplorerLayout.TIMELINE && layout != ExplorerLayout.COLUMNS && !showRecent && !com.xnotes.custom.home.HomeLook.hideGroup) {
                             var groupOpen by remember { mutableStateOf(false) }
                             Box {
                                 val grouped = view.groupBy != GroupBy.NONE
@@ -1650,6 +1661,7 @@ private fun ExplorerSection(
                                 }
                             }
                         }
+                        if (!com.xnotes.custom.home.HomeLook.hideKind) {
                         var kindOpen by remember { mutableStateOf(false) }
                         Box {
                             val k = kindFilter
@@ -1661,6 +1673,7 @@ private fun ExplorerSection(
                                     }
                                 }
                             }
+                        }
                         }
                         clipboard?.let { clip ->
                             ExplorerChip(pluralStringResource(R.plurals.paste_items, clip.entries.size, clip.entries.size), true, icon = XnotesIcons.paste) { paste(clip) }
@@ -1678,7 +1691,7 @@ private fun ExplorerSection(
                         val size = if (layout == ExplorerLayout.LIST) arranged.orEmpty().filterNot { it.isDir }.sumOf { it.size }.takeIf { it > 0 }?.let { formatSize(it) } else null
                         listOfNotNull(countsLabel(words, folders, files).ifEmpty { null }, size).joinToString(" · ")
                     }
-                    Text(label, color = palette.textDim.toComposeColor(), fontSize = 12.5.sp, maxLines = 1, modifier = Modifier.padding(end = 4.dp))
+                    if (!com.xnotes.custom.home.HomeLook.hideCounts) Text(label, color = palette.textDim.toComposeColor(), fontSize = 12.5.sp, maxLines = 1, modifier = Modifier.padding(end = 4.dp))
                 }
             }
         }
@@ -1842,7 +1855,7 @@ private fun ExplorerSection(
                 layout == ExplorerLayout.GALLERY -> GalleryBody(body, galleryState, galleryColumns(railedWidth, view.tileSize), chipRow, gridTop, Modifier.fillMaxSize())
                 layout == ExplorerLayout.LIST -> BoxWithConstraints(Modifier.fillMaxSize()) {
                     ListBody(
-                        body, listState, wide = maxWidth >= 720.dp,
+                        body, listState, wide = false,
                         onSort = if (showRecent) null else ({ k -> setView(if (view.sortKey == k) view.copy(descending = !view.descending) else view.copy(sortKey = k, descending = k != ExplorerSortKey.NAME)) }),
                         chips = chipRow,
                         top = shelfBlock?.let { c -> { item(key = "shelves", contentType = "shelves") { c() } } }, modifier = Modifier.fillMaxSize(),
@@ -1919,7 +1932,9 @@ private fun ExplorerSection(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         Box(Modifier.height(40.dp).floatingBacking(liftNow, CircleShape, floatFill, floatEdge).liftPadding(liftNow, 14.dp), contentAlignment = Alignment.CenterStart) {
                             val filter = colorFilter
-                            if (showRecent) Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (com.xnotes.custom.home.HomeTitle.shows(showRecent, filter)) {
+                                com.xnotes.custom.home.HomeTitle(rootName ?: stringResource(R.string.folder), stack.map { it.second }, filter, { stack.clear(); clearUp() }) { i -> while (stack.size > i + 1) stack.removeAt(stack.lastIndex); clearUp() }
+                            } else if (showRecent) Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(XnotesIcons.clock, null, tint = palette.accent.toComposeColor(), modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.recent), color = palette.text.toComposeColor(), fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
@@ -2051,6 +2066,7 @@ private fun ExplorerSection(
                                         selection.clear()
                                         if (one.isDir) host.menu.togglePin(one) else host.menu.toggleNotePin(one)
                                     })
+                                    if (!one.isDir) com.xnotes.custom.home.FavoriteMenuItem(one, editor, { moreOpen = false; selection.clear() })
                                     if (!one.isDir) MenuDivider()
                                 }
                                 MenuItem(stringResource(R.string.share), XnotesIcons.share, enabled = files.size == selection.size, onClick = {

@@ -310,7 +310,7 @@ internal fun ThumbBadges(b: ExplorerBody, e: BrowseEntry, inset: Dp = 8.dp) {
             TileBadge(kindIcon(kind), if (kind == EntryKind.PDF) "PDF" else stringResource(R.string.kind_canvas), Modifier.align(Alignment.BottomStart))
         }
         val pages = b.pages(e)
-        if (b.view.showPages && pages > 1) TileBadge(XnotesIcons.pages, "$pages", Modifier.align(Alignment.BottomEnd))
+        if (b.view.showPages && pages > 1 && !com.xnotes.custom.home.HomeLook.tiny(b.view.tileSize)) TileBadge(XnotesIcons.pages, "$pages", Modifier.align(Alignment.BottomEnd))
         ExportRing(e, Modifier.align(Alignment.TopEnd))
         SyncBadge(b, e, Modifier.align(Alignment.TopStart))
     }
@@ -510,7 +510,7 @@ internal fun EntryMenuFor(b: ExplorerBody, e: BrowseEntry, expanded: Boolean, on
         onMoveTo = { m.moveTo(e) },
         onPreview = if (e.isDir) null else ({ m.preview(e) }),
         deleteLabel = b.deleteLabel,
-        syncRows = syncRows,
+        syncRows = com.xnotes.custom.home.favoriteRows(b, e, syncRows),
     )
 }
 
@@ -551,6 +551,7 @@ internal fun SyncMark(b: ExplorerBody, e: BrowseEntry, gap: Dp = 6.dp) {
 /** The accent dot before the name of a file open in a tab, [gap] from the name. */
 @Composable
 internal fun OpenMark(b: ExplorerBody, e: BrowseEntry, gap: Dp = 7.dp) {
+    com.xnotes.custom.home.FavoriteMark(b, e, gap)
     if (!b.isOpen(e)) return
     val said = stringResource(R.string.tab_open_mark)
     Box(
@@ -605,7 +606,7 @@ internal fun GridFileTile(b: ExplorerBody, e: BrowseEntry) {
                     Text(meta, color = palette.textDim.toComposeColor(), fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (!selecting) EntryMenuButton(b, e, palette.textDim.toComposeColor())
+            if (!selecting && !com.xnotes.custom.home.HomeLook.tiny(b.view.tileSize)) EntryMenuButton(b, e, palette.textDim.toComposeColor())
         }
     }
 }

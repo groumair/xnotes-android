@@ -42,4 +42,13 @@
     <string name="free_table_cannot_move">Can\'t move a row or column that crosses a merged cell</string>
     <string name="pref_tool_color_memory">Remember each tool\'s colour</string>
     <string name="pref_tool_color_memory_desc">Picking a tool brings back the last colour used with it, separately in each document</string>
+    <string name="favorites">Favorites</string>
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorites_empty">No favorite notes yet.</string>
+    <string name="favorite_failed">Couldn\'t update favorites</string>
+    <string name="folder_tree">Folders</string>
+    <string name="folder_expand">Expand</string>
+    <string name="folder_collapse">Collapse</string>
+    <string name="opt_folder_size">Folder size</string>
 </resources>

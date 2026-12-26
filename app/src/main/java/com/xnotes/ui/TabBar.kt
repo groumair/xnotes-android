@@ -328,10 +328,10 @@ internal fun TabBar(editor: Editor, bar: TabBarState, onClose: (List<Long>) -> U
                 Box(Modifier.offset((u.x - 2f - scroll).dp, RULE_TOP).size(1.dp, RULE_H).background(palette.border.toComposeColor()))
             }
             if (indOn) {
-                Box(Modifier.offset((ix - scroll).dp, 0.dp).size(iw.dp, TAB_H).background(ifill))
+                Box(Modifier.offset((ix - scroll).dp, 0.dp).size(iw.dp, TAB_H).background(ifill, com.xnotes.custom.home.TabShape))
             }
             if (curTab != null) {
-                Box(Modifier.offset((fx - scroll).dp, 0.dp).size(fw.dp, TAB_H).background(selBg))
+                Box(Modifier.offset((fx - scroll).dp, 0.dp).size(fw.dp, TAB_H).background(selBg, com.xnotes.custom.home.TabShape))
             }
             for (u in placed.units) {
                 if (u.ids.size != 2) continue
@@ -344,7 +344,7 @@ internal fun TabBar(editor: Editor, bar: TabBarState, onClose: (List<Long>) -> U
                     val bw by animateFloatAsState(u.w, move, label = "pairW")
                     val mid = (u.x + LAYOUT.pairPad + (widths[u.ids[0]] ?: 0f))
                     val mx by animateFloatAsState(mid, move, label = "pairMid")
-                    Box(Modifier.offset((bx - scroll).dp, 0.dp).size(bw.dp, TAB_H).background(wash))
+                    Box(Modifier.offset((bx - scroll).dp, 0.dp).size(bw.dp, TAB_H).background(wash, com.xnotes.custom.home.TabShape))
                     Box(Modifier.offset((mx - scroll).dp, RULE_TOP).size(1.dp, RULE_H).background(line))
                 }
             }
@@ -363,7 +363,7 @@ internal fun TabBar(editor: Editor, bar: TabBarState, onClose: (List<Long>) -> U
                         closable = closable && hasCross(t.id == cur, t.w),
                         description = describe(tabs, t.id, cur, shown, titles),
                         closeLabel = stringResource(R.string.tab_close_named, titles[t.id].orEmpty()),
-                        modifier = Modifier.offset((tx - scroll).dp, 0.dp).size(tw.dp, TAB_H),
+                        modifier = Modifier.offset((tx - scroll).dp, 0.dp).size(tw.dp, TAB_H).clip(com.xnotes.custom.home.TabShape).then(if (t.id != cur) Modifier.background(palette.border.toComposeColor().copy(alpha = 0.18f), com.xnotes.custom.home.TabShape) else Modifier),
                     )
                 }
             }

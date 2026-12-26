@@ -193,6 +193,7 @@ private fun ToolbarItemView(
         ToolbarItem.MASK_VISIBILITY -> com.xnotes.custom.masklayer.MaskLayerToolbar.VisibilityButton(editor)
         ToolbarItem.DOC_LINK -> com.xnotes.custom.doclink.DocLinkToolbar.Button(editor)
         ToolbarItem.DOC_EXTRACT -> com.xnotes.custom.docextract.DocExtractToolbar.Button(editor)
+        ToolbarItem.FREE_TABLE -> com.xnotes.custom.freetable.FreeTableToolbar.Button(editor)
 
         ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
         ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }

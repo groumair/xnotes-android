@@ -45,3 +45,26 @@ Liste des fonctionnalités personnalisées à implémenter dans l'ordre recomman
   - Le clic ouvre directement le document cible à la page indiquée.
 - **Partie B — Extraits de PDF / images :**
   - Depuis un PDF ou une image déjà importé dans l'application, sélectionner/recadrer une zone précise et l'intégrer directement dans la page active.
+
+  ## 7. Système d'onglets multi-documents
+- Permettre d'ouvrir plusieurs fichiers (notes et PDF) simultanément dans l'éditeur.
+- Afficher une barre d'onglets en haut de l'écran listant les documents ouverts, permettant de passer de l'un à l'autre en un clic et de fermer un onglet.
+- Ajouter une option permettant d'afficher ou de masquer la barre d'onglets.
+
+## 8. Mémoire de couleur par outil et par document
+- Associer une couleur mémorisée à chaque outil indépendamment : lorsqu'on sélectionne un outil, la couleur active devient automatiquement la dernière couleur utilisée avec cet outil.
+- Cette association est propre à chaque document (elle n'est pas globale) : chaque note ou PDF conserve ses propres dernières couleurs par outil, sauvegardées à la fermeture et restaurées à la réouverture.
+
+## 9. Refonte visuelle et coloration des dossiers sur l'écran d'accueil
+- Moderniser l'apparence des dossiers dans l'explorateur de l'écran d'accueil pour se rapprocher fortement (ou reproduire) du design des dossiers de Samsung Notes *(image de référence jointe)*.
+- Permettre à l'utilisateur d'attribuer une couleur personnalisée à chaque dossier pour faciliter leur identification visuelle.
+
+## 10. Style de note par défaut et palette de couleurs par document
+- Ajouter dans les paramètres de l'application une section « Style de note par défaut » appliquée automatiquement à toute nouvelle note créée.
+- Ce style par défaut inclut :
+  - les marges,
+  - le pied de page (activation et contenu des zones gauche/droite),
+  - le modèle de page (template),
+  - la couleur de la page,
+  - la liste des couleurs rapides affichée en haut de la page.
+- Associer la liste des couleurs rapides affichée en haut de la page à chaque document individuellement (enregistrée et restaurée avec la note).

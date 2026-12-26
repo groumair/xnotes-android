@@ -3894,7 +3894,7 @@ class InteractionController(
         // A member picked brings its whole group along, from its own page: a group never spans pages.
         val onPages = picked.map { it.pageIndex }.distinct().asSequence()
             .flatMap { i -> state.document.pages.getOrNull(i)?.items.orEmpty().asSequence().map { Selected(i, it) } }
-        val items = com.xnotes.core.model.Groups.withMembers(picked, onPages.asIterable()) { it.item }.filterNot { com.xnotes.custom.masklayer.MaskLayer.isHidden(it.item) }
+        val items = com.xnotes.core.model.Groups.withMembers(com.xnotes.custom.freetable.FreeTableContent.expand(picked, onPages.asIterable()), onPages.asIterable()) { it.item }.filterNot { com.xnotes.custom.masklayer.MaskLayer.isHidden(it.item) }
         // Items whose lifted state flips: those leaving the old selection (repainted back
         // into the cache) and those entering it (lifted out of it). Update the selection
         // first so the in-place repair below sees the new lifted set.

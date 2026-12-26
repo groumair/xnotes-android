@@ -34,4 +34,10 @@
     <string name="doc_extract_bottom">Bottom limit</string>
     <string name="doc_extract_unreadable">Could not open this document</string>
     <string name="doc_extract_failed">Could not capture this extract</string>
+    <string name="tool_free_table">Table</string>
+    <string name="free_table_edit">Edit table</string>
+    <string name="free_table_unmerge">Unmerge</string>
+    <string name="free_table_split_cols">Split columns</string>
+    <string name="free_table_split_rows">Split rows</string>
+    <string name="free_table_cannot_move">Can\'t move a row or column that crosses a merged cell</string>
 </resources>

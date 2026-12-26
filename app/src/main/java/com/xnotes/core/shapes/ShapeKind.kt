@@ -183,7 +183,7 @@ abstract class ShapeKind internal constructor(val id: String) {
                 LINE, ARROW, RECTANGLE, ELLIPSE, CIRCLE, TRIANGLE, POLYGON, POLYLINE, CURVE,
                 ROUNDED_RECT, SQUARE, CAPSULE, RIGHT_TRIANGLE, DIAMOND, PARALLELOGRAM, TRAPEZOID,
                 REGULAR_POLYGON, STAR, CROSS, HEART, CLOUD, RING, PIE, ARC, GLYPHS, FILL,
-            ) + FlowchartKinds.all + ArrowKinds.all + SolidMathKinds.all
+            ) + FlowchartKinds.all + ArrowKinds.all + SolidMathKinds.all + com.xnotes.custom.freetable.FreeTableKind
         }
 
         private val byId: Map<String, ShapeKind> by lazy { all.associateBy { it.id } }

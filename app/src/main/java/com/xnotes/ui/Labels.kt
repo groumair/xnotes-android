@@ -112,6 +112,7 @@ val ToolbarItem.labelRes: Int
         ToolbarItem.MASK_VISIBILITY -> R.string.tool_mask_visibility
         ToolbarItem.DOC_LINK -> R.string.tool_doc_link
         ToolbarItem.DOC_EXTRACT -> R.string.tool_doc_extract
+        ToolbarItem.FREE_TABLE -> R.string.tool_free_table
     }
 
 @get:StringRes

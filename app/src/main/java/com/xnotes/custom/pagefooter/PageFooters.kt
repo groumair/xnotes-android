@@ -111,11 +111,17 @@ object PageFooters {
         return min(mm, cover.h * MAX_BAND_FRACTION).coerceAtLeast(0.0)
     }
 
-    fun textOf(zone: FooterZone, doc: Document): String = when (zone.content) {
+    fun textOf(zone: FooterZone, doc: Document, page: Page): String = when (zone.content) {
         FooterContent.NONE -> ""
         FooterContent.TITLE -> doc.title
         FooterContent.DATE -> dateOf(doc)
         FooterContent.CUSTOM -> zone.text
+        FooterContent.PAGE_NUMBER -> pageNumberOf(doc, page)
+    }
+
+    private fun pageNumberOf(doc: Document, page: Page): String {
+        val index = doc.pages.indexOfFirst { it === page }
+        return if (index >= 0) (index + 1).toString() else ""
     }
 
     fun clampText(text: String): String = if (text.length <= MAX_TEXT) text else text.take(MAX_TEXT)

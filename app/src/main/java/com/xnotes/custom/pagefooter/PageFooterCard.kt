@@ -134,4 +134,5 @@ private fun FooterContent.labelRes(): Int = when (this) {
     FooterContent.TITLE -> R.string.page_footer_title
     FooterContent.DATE -> R.string.page_footer_date
     FooterContent.CUSTOM -> R.string.page_footer_custom
+    FooterContent.PAGE_NUMBER -> R.string.page_footer_page_number
 }

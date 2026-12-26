@@ -67,7 +67,7 @@ class PageFooterTest {
         doc.footer = PageFooter(
             enabled = true,
             left = FooterZone(FooterContent.TITLE),
-            right = FooterZone(FooterContent.CUSTOM, "Physique"),
+            right = FooterZone(FooterContent.PAGE_NUMBER),
         )
         val read = roundTrip(doc)
         assertEquals(doc.footer, read.footer)
@@ -223,12 +223,18 @@ class PageFooterTest {
         assertTrue(clipped.h < margined.h)
     }
 
-    @Test fun textOfReadsTitleDateAndCustom() {
+    @Test fun textOfReadsTitleDateCustomAndPageNumber() {
         val doc = note()
-        assertEquals("Cours", PageFooters.textOf(FooterZone(FooterContent.TITLE), doc))
-        assertEquals("Physique", PageFooters.textOf(FooterZone(FooterContent.CUSTOM, "Physique"), doc))
-        assertEquals("", PageFooters.textOf(FooterZone(FooterContent.NONE), doc))
-        assertTrue(PageFooters.textOf(FooterZone(FooterContent.DATE), doc).isNotEmpty())
+        doc.pages.add(Page(1240.0, 1754.0))
+        val first = doc.pages[0]
+        val second = doc.pages[1]
+        assertEquals("Cours", PageFooters.textOf(FooterZone(FooterContent.TITLE), doc, first))
+        assertEquals("Physique", PageFooters.textOf(FooterZone(FooterContent.CUSTOM, "Physique"), doc, first))
+        assertEquals("", PageFooters.textOf(FooterZone(FooterContent.NONE), doc, first))
+        assertTrue(PageFooters.textOf(FooterZone(FooterContent.DATE), doc, first).isNotEmpty())
+        assertEquals("1", PageFooters.textOf(FooterZone(FooterContent.PAGE_NUMBER), doc, first))
+        assertEquals("2", PageFooters.textOf(FooterZone(FooterContent.PAGE_NUMBER), doc, second))
+        assertEquals("", PageFooters.textOf(FooterZone(FooterContent.PAGE_NUMBER), doc, Page(100.0, 100.0)))
     }
 
     @Test fun carryCopiesFooterTitleAndCreated() {

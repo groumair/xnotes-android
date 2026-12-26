@@ -5,7 +5,8 @@ enum class FooterContent(val id: String) {
     NONE("none"),
     TITLE("title"),
     DATE("date"),
-    CUSTOM("custom");
+    CUSTOM("custom"),
+    PAGE_NUMBER("page_number");
 
     companion object {
         fun fromId(id: String?): FooterContent = entries.firstOrNull { it.id == id } ?: NONE

@@ -27,8 +27,8 @@ object PageFooterPainter {
             val lineH = AndroidText.lineHeight(FONT)
             val textTop = band.top + ((band.h - lineH) / 2.0).coerceAtLeast(0.0)
             val maxW = (band.w / 2.0 - pad).coerceAtLeast(0.0)
-            drawZone(r, PageFooters.textOf(doc.footer.left, doc), band.left + pad, textTop, maxW, lineH, left = true)
-            drawZone(r, PageFooters.textOf(doc.footer.right, doc), band.right - pad, textTop, maxW, lineH, left = false)
+            drawZone(r, PageFooters.textOf(doc.footer.left, doc, page), band.left + pad, textTop, maxW, lineH, left = true)
+            drawZone(r, PageFooters.textOf(doc.footer.right, doc, page), band.right - pad, textTop, maxW, lineH, left = false)
         }
     }
 

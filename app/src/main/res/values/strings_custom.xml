@@ -26,4 +26,12 @@
     <string name="doc_link_no_folder">Choose a notes folder first</string>
     <string name="doc_link_empty">No notes here</string>
     <string name="doc_link_insert">Insert link</string>
+    <string name="tool_doc_extract">Document extract</string>
+    <string name="doc_extract_title">Choose region</string>
+    <string name="doc_extract_insert">Insert extract</string>
+    <string name="doc_extract_place_here">Place limits here</string>
+    <string name="doc_extract_top">Top limit</string>
+    <string name="doc_extract_bottom">Bottom limit</string>
+    <string name="doc_extract_unreadable">Could not open this document</string>
+    <string name="doc_extract_failed">Could not capture this extract</string>
 </resources>

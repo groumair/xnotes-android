@@ -71,6 +71,27 @@ private const val PREVIEW_PAGES = 24
 
 @Composable
 fun DocLinkPicker(editor: Editor, onDismiss: () -> Unit, onPick: (BrowseEntry, Int) -> Unit) {
+    var picked by remember { mutableStateOf<BrowseEntry?>(null) }
+    val entry = picked
+    if (entry == null) {
+        DocumentPicker(editor, onDismiss = onDismiss, onPick = { picked = it })
+    } else {
+        PageStep(
+            editor,
+            entry,
+            onBack = { picked = null },
+            onDismiss = onDismiss,
+            onConfirm = { page -> onPick(entry, page) },
+        )
+    }
+}
+
+@Composable
+internal fun DocumentPicker(
+    editor: Editor,
+    onDismiss: () -> Unit,
+    onPick: (BrowseEntry) -> Unit,
+) {
     val root = editor.browseRoot
     if (root == null) {
         SheetDialog(
@@ -82,19 +103,7 @@ fun DocLinkPicker(editor: Editor, onDismiss: () -> Unit, onPick: (BrowseEntry, I
         )
         return
     }
-    var picked by remember { mutableStateOf<BrowseEntry?>(null) }
-    val entry = picked
-    if (entry == null) {
-        DocumentStep(editor, root, onPick = { picked = it }, onDismiss = onDismiss)
-    } else {
-        PageStep(
-            editor,
-            entry,
-            onBack = { picked = null },
-            onDismiss = onDismiss,
-            onConfirm = { page -> onPick(entry, page) },
-        )
-    }
+    DocumentStep(editor, root, onPick = onPick, onDismiss = onDismiss)
 }
 
 @Composable

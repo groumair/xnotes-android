@@ -4853,6 +4853,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
     }
 
+    internal val extractSource = com.xnotes.custom.docextract.ExtractSource({ u, n -> readStoredNote(u, n) }, { d, i, px -> renderDocPage(d, i, px, com.xnotes.canvas.PdfPageFilter.NONE) }, { d -> d.pdfFile?.delete(); deleteImageTemps(d) })
+
     /** Delete the temp image files backing a transient document (thumbnail/export/cancelled open), so
      *  they don't pile up in [imageDir] until the next launch purge. Never called on the open note. */
     private fun deleteImageTemps(doc: Document) {

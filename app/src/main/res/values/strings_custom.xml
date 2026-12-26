@@ -15,4 +15,14 @@
     <string name="page_footer_title">Document title</string>
     <string name="page_footer_date">Date</string>
     <string name="page_footer_custom">Custom text</string>
+    <string name="tool_doc_link">Document link</string>
+    <string name="doc_link_pick_document">Choose document</string>
+    <string name="doc_link_pick_page">Choose page</string>
+    <string name="doc_link_search">Search notes</string>
+    <string name="doc_link_page_number">Page number</string>
+    <string name="doc_link_missing">Document not found</string>
+    <string name="doc_link_label">%1$s, p. %2$d</string>
+    <string name="doc_link_no_folder">Choose a notes folder first</string>
+    <string name="doc_link_empty">No notes here</string>
+    <string name="doc_link_insert">Insert link</string>
 </resources>

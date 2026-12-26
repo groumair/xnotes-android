@@ -564,6 +564,7 @@ internal class PdfBoxRenderer(
      * looks exactly as it does on screen, and the link lies over it. Null for an empty [rect].
      */
     private fun linkAnnotation(rect: Rect, uri: String): PDAnnotationLink? {
+        if (com.xnotes.custom.doclink.DocLinkTarget.isDocLink(uri)) return null
         if (rect.w <= 0.0 || rect.h <= 0.0) return null
         val link = PDAnnotationLink()
         link.rectangle = userRect(rect)

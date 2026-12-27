@@ -46,6 +46,7 @@ enum class ToolbarItem(val id: String) {
     DOC_LINK("doc_link"),
     DOC_EXTRACT("doc_extract"),
     FREE_TABLE("free_table"),
+    QUICK_COLORS("quick_colors"),
 
     /** Notes only: opens and closes room on a page. Kept late, so a stored bar missing older items too still gets it right after the lasso. */
     INSERT_SPACE("insert_space"),
@@ -163,6 +164,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ToolbarItem.DOC_LINK to ToolbarItem.MASK_VISIBILITY,
             ToolbarItem.DOC_EXTRACT to ToolbarItem.DOC_LINK,
             ToolbarItem.FREE_TABLE to ToolbarItem.DOC_EXTRACT,
+            ToolbarItem.QUICK_COLORS to ToolbarItem.COLORS,
         )
 
         /** Later-added items that join a stored bar as a section of their own at its end. */
@@ -197,7 +199,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             listOf(ToolbarItem.PAN, ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT),
             listOf(ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SHAPE, ToolbarItem.RULER, ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP),
             listOf(ToolbarItem.IMAGE, ToolbarItem.SCRATCHPAD, ToolbarItem.EPHEMERAL_PEN, ToolbarItem.MASK_PEN, ToolbarItem.MASK_VISIBILITY, ToolbarItem.DOC_LINK, ToolbarItem.DOC_EXTRACT, ToolbarItem.FREE_TABLE),
-            listOf(ToolbarItem.COLORS),
+            listOf(ToolbarItem.COLORS, ToolbarItem.QUICK_COLORS),
             listOf(ToolbarItem.UNDO, ToolbarItem.REDO),
             listOf(ToolbarItem.SEARCH),
         )

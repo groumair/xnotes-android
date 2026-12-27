@@ -113,6 +113,7 @@ val ToolbarItem.labelRes: Int
         ToolbarItem.DOC_LINK -> R.string.tool_doc_link
         ToolbarItem.DOC_EXTRACT -> R.string.tool_doc_extract
         ToolbarItem.FREE_TABLE -> R.string.tool_free_table
+        ToolbarItem.QUICK_COLORS -> R.string.tool_quick_colors
     }
 
 @get:StringRes

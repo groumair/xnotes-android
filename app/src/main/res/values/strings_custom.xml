@@ -59,4 +59,6 @@
     <string name="pref_quick_colours_dark">Dark</string>
     <string name="pref_quick_colours_light">Light</string>
     <string name="pref_quick_colours_app">Use app colours</string>
+    <string name="tool_quick_colors">Apply default quick colours</string>
+    <string name="colour_code_custom">Custom colour</string>
 </resources>

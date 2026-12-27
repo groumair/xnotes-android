@@ -138,6 +138,19 @@ internal fun ColorPickerPopup(
     onDismiss: () -> Unit,
     onPick: (Rgba) -> Unit,
 ) {
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss, shape = MaterialTheme.shapes.large, containerColor = panelColors().sheet) {
+        ColorPickerPanel(initial, recents, onPick)
+    }
+}
+
+/** The picker's body, without a menu: [onPick] is a live commit, not a close. [below] sits under the footer. */
+@Composable
+internal fun ColorPickerPanel(
+    initial: Rgba?,
+    recents: List<Rgba>,
+    onPick: (Rgba) -> Unit,
+    below: (@Composable (Rgba) -> Unit)? = null,
+) {
     val was = remember { initial?.copy(a = 255) }
     var current by remember { mutableStateOf(was ?: Rgba(255, 255, 255)) }
     // Hue and saturation are kept explicitly, because a colour does not always carry them: black has
@@ -158,40 +171,39 @@ internal fun ColorPickerPopup(
     }
     fun commit(c: Rgba) { applyLive(c); onPick(c) }
 
-    DropdownMenu(expanded = true, onDismissRequest = onDismiss, shape = MaterialTheme.shapes.large, containerColor = panelColors().sheet) {
-        // Sized text keeps material's 24sp line otherwise, which the fixed rows clip.
-        ProvideTextStyle(LocalTextStyle.current.copy(lineHeight = 1.3.em)) {
-            Column(Modifier.width(DIALOG_WIDTH).padding(horizontal = 10.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        PanelSegmented(listOf(stringResource(R.string.swatches), stringResource(R.string.spectrum)), tab, { tab = it }, height = 30.dp, sunken = false)
-                    }
-                    if (LocalEyedropper.current) EyedropperButton { Eyedropper.arm { commit(it) } }
+    // Sized text keeps material's 24sp line otherwise, which the fixed rows clip.
+    ProvideTextStyle(LocalTextStyle.current.copy(lineHeight = 1.3.em)) {
+        Column(Modifier.width(DIALOG_WIDTH).padding(horizontal = 10.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) {
+                    PanelSegmented(listOf(stringResource(R.string.swatches), stringResource(R.string.spectrum)), tab, { tab = it }, height = 30.dp, sunken = false)
                 }
-                // The matrix is a square of the card's width, and both tabs take its height, so
-                // switching tabs never resizes the dialog.
-                val body = DIALOG_WIDTH - 40.dp + if (recents.isEmpty()) 0.dp else RECENT_SIZE + RECENTS_GAP
-                PanelCard(padding = PaddingValues(10.dp)) {
-                    when (tab) {
-                        0 -> SwatchesTab(recents, current, Modifier.height(body)) { commit(it) }
-                        else -> SpectrumTab(
-                            hue, sat, value, current,
-                            onShade = { s, v ->
-                                sat = s
-                                value = v
-                                current = ColorMath.hsvToRgb(hue, s, v)
-                            },
-                            onHue = { h ->
-                                hue = h
-                                current = ColorMath.hsvToRgb(h, sat, value)
-                            },
-                            onCommit = { onPick(current) },
-                            modifier = Modifier.height(body),
-                        )
-                    }
-                }
-                PanelCard(padding = PaddingValues(10.dp)) { ColorFooter(was, current) { commit(it) } }
+                if (LocalEyedropper.current) EyedropperButton { Eyedropper.arm { commit(it) } }
             }
+            // The matrix is a square of the card's width, and both tabs take its height, so
+            // switching tabs never resizes the dialog.
+            val body = DIALOG_WIDTH - 40.dp + if (recents.isEmpty()) 0.dp else RECENT_SIZE + RECENTS_GAP
+            PanelCard(padding = PaddingValues(10.dp)) {
+                when (tab) {
+                    0 -> SwatchesTab(recents, current, Modifier.height(body)) { commit(it) }
+                    else -> SpectrumTab(
+                        hue, sat, value, current,
+                        onShade = { s, v ->
+                            sat = s
+                            value = v
+                            current = ColorMath.hsvToRgb(hue, s, v)
+                        },
+                        onHue = { h ->
+                            hue = h
+                            current = ColorMath.hsvToRgb(h, sat, value)
+                        },
+                        onCommit = { onPick(current) },
+                        modifier = Modifier.height(body),
+                    )
+                }
+            }
+            PanelCard(padding = PaddingValues(10.dp)) { ColorFooter(was, current) { commit(it) } }
+            below?.invoke(current)
         }
     }
 }

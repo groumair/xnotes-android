@@ -68,7 +68,7 @@ fun PageFooterCard(editor: Editor) {
 }
 
 @Composable
-private fun ZoneEditor(label: String, zone: FooterZone, onChange: (FooterZone) -> Unit) {
+internal fun ZoneEditor(label: String, zone: FooterZone, onChange: (FooterZone) -> Unit) {
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth()) {
         Text(label, color = palette.textDim.toComposeColor(), fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))

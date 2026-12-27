@@ -51,4 +51,12 @@
     <string name="folder_expand">Expand</string>
     <string name="folder_collapse">Collapse</string>
     <string name="opt_folder_size">Folder size</string>
+    <string name="pref_default_note_style">Default note style</string>
+    <string name="pref_default_note_style_desc">Applied automatically to every new note</string>
+    <string name="pref_default_page_colour_desc">Overrides the page colour above for new notes</string>
+    <string name="pref_quick_colours">Quick colours</string>
+    <string name="pref_quick_colours_desc">The colour row at the top of the page, remembered in each note</string>
+    <string name="pref_quick_colours_dark">Dark</string>
+    <string name="pref_quick_colours_light">Light</string>
+    <string name="pref_quick_colours_app">Use app colours</string>
 </resources>

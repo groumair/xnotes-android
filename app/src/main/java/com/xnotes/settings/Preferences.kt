@@ -138,6 +138,7 @@ data class Preferences(
     /** The View menu's autoscroll speed in tenths of a paper millimetre per second; autoscroll itself always starts off. */
     val autoScrollSpeed: Int = AUTOSCROLL_DEFAULT,
     val toolColorMemory: Boolean = true,
+    val noteStyle: com.xnotes.custom.notestyle.NoteStyle = com.xnotes.custom.notestyle.NoteStyle(),
 ) {
     /**
      * A new note's page size in document pixels. A named size is laid out under
@@ -235,6 +236,7 @@ data class Preferences(
         .put("pdf_heading_bookmarks", pdfHeadingBookmarks)
         .put("autoscroll_speed", autoScrollSpeed)
         .put("tool_color_memory", toolColorMemory)
+        .put("note_style", noteStyle.toJson())
 
     companion object {
         /** The accent a two-tone setting saved without a seed of its own has always loaded as. */
@@ -384,6 +386,7 @@ data class Preferences(
                 pdfHeadingBookmarks = o.optBoolean("pdf_heading_bookmarks", true),
                 autoScrollSpeed = o.optInt("autoscroll_speed", AUTOSCROLL_DEFAULT).coerceIn(AUTOSCROLL_MIN, AUTOSCROLL_MAX),
                 toolColorMemory = o.optBoolean("tool_color_memory", true),
+                noteStyle = com.xnotes.custom.notestyle.NoteStyle.fromJson(o.optJSONObject("note_style")),
             )
         }
     }

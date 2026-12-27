@@ -167,6 +167,7 @@ private fun resetPage(s: PrefsState, c: PrefCategory) {
                 customPageWidthMm = d.customPageWidthMm,
                 customPageHeightMm = d.customPageHeightMm,
                 pageColor = d.pageColor,
+                noteStyle = com.xnotes.custom.notestyle.NoteStylePreferences.reset(s.editor),
             ),
         )
         PrefCategory.TEXT -> {
@@ -212,6 +213,7 @@ private fun resetEverything(s: PrefsState) {
     val d = Preferences()
     e.setMarkdownInputPref(d.markdownInput)
     e.setSlashCommandsPref(d.slashCommands)
+    com.xnotes.custom.notestyle.NoteStylePreferences.reset(e)
     s.updateAll(d.copy(codeThemePath = e.preferences.codeThemePath, codeThemeName = e.preferences.codeThemeName))
 }
 
@@ -612,6 +614,7 @@ private fun newNotesGroups(s: PrefsState): List<PrefGroup> {
             },
             caption = stringResource(R.string.pref_page),
         ),
+        *com.xnotes.custom.notestyle.NoteStylePreferences.groups(s).toTypedArray(),
     )
 }
 

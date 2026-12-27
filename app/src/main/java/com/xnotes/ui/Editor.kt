@@ -637,6 +637,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         private set
     private var otherSwatches = InkPalette.light
     private var swatchesDark = true
+    internal fun quickColors() = com.xnotes.custom.notestyle.QuickColors.of(toolbarColors, otherSwatches, swatchesDark)
+    internal fun showQuickColors(q: com.xnotes.custom.notestyle.QuickColors) { toolbarColors = q.of(swatchesDark); otherSwatches = q.of(!swatchesDark); controller.inkColor = toolbarColors[activeColorIndex.coerceIn(0, toolbarColors.lastIndex)]; infiniteOrNull?.adoptSwatches(toolbarColors) }
     var toolbarColorCount by mutableStateOf(5)
         private set
     var toolbarLayout by mutableStateOf(ToolbarLayout.DEFAULT)
@@ -972,6 +974,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         flushAutosave() // a paged note may be open underneath; do not leave its edits unwritten
         doc.path = uri
         doc.displayName = displayName
+        com.xnotes.custom.notestyle.QuickColorBinding.onCanvasShown(this)
         val canvas = infinite
         canvas.replaceDocument(doc)
         canvas.applyPalette(palette)
@@ -2977,6 +2980,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         swatchesDark = resolvedAppearance(settings.prefs) != "light"
         toolbarColors = settings.toolbarColors(swatchesDark)
         otherSwatches = settings.toolbarColors(!swatchesDark)
+        com.xnotes.custom.notestyle.QuickColorBinding.onSettingsLoaded(this)
         toolbarColorCount = settings.toolbarColorCount
         toolbarLayout = settings.toolbarLayout
         canvasToolbarLayout = settings.canvasToolbarLayout
@@ -3276,6 +3280,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                 renderScale = renderScale,
             )
         }
+        settings = com.xnotes.custom.notestyle.QuickColorBinding.keepGlobal(this, settings)
         if (noteOpen) saveViewState() // remember this folder note's view for next time
         settingsRepo.save(settings)
         // The note + session writes are heavy for a big note; run them off the main thread so pressing
@@ -3534,6 +3539,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                 doc.style = doc.style.withTemplate(null, PageTemplates.NONE)
             }
         }
+        com.xnotes.custom.notestyle.NoteStyles.stamp(doc, settings.prefs.noteStyle)
         (settings.newNoteFlow ?: factoryFlow).applyTo(doc.flow)
         return doc
     }
@@ -5234,6 +5240,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val h = PageSize.mmToPx(setup.heightMm, dpi)
         val doc = Document.blankPixels(Document.DEFAULT_NEW_PAGES, w, h, dpi).also { it.created = System.currentTimeMillis() }
         doc.style = setup.style
+        com.xnotes.custom.notestyle.NoteStyles.stamp(doc, settings.prefs.noteStyle)
         TemplateLibrary.embed(doc, setup.style.template, imageDir)
         (settings.newNoteFlow ?: factoryFlow).applyTo(doc.flow)
         setup.cover?.let { style ->

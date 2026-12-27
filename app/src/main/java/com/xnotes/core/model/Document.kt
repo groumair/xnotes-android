@@ -54,6 +54,7 @@ class Document(
     var newPageSize: PageSizeChoice? = null,
     var footer: com.xnotes.custom.pagefooter.PageFooter = com.xnotes.custom.pagefooter.PageFooter(),
     var toolColors: com.xnotes.custom.toolcolors.ToolColorMemory = com.xnotes.custom.toolcolors.ToolColorMemory.EMPTY,
+    var quickColors: com.xnotes.custom.notestyle.QuickColors? = null,
 ) {
     /** Transient: set by the codec when legacy ink was compacted at load (debug overlay readout). */
     var compactedOnLoad = false

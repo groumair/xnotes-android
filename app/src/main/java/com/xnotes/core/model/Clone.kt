@@ -85,6 +85,7 @@ fun Document.deepCopy(measurer: TextMeasurer): Document = Document(
     newPageSize = newPageSize,
     footer = footer,
     toolColors = toolColors,
+    quickColors = quickColors,
 )
 
 /**
@@ -120,4 +121,5 @@ fun Document.snapshot(): Document = Document(
     newPageSize = newPageSize,
     footer = footer,
     toolColors = toolColors,
+    quickColors = quickColors,
 )

@@ -327,6 +327,7 @@ class DocumentCodec(
         doc.newPageSize?.let { writeNewPageSize(j, it) }
         com.xnotes.custom.pagefooter.PageFooterCodec.write(j, doc.footer)
         com.xnotes.custom.toolcolors.ToolColorCodec.write(j, doc.toolColors)
+        com.xnotes.custom.notestyle.QuickColorsCodec.write(j, doc.quickColors)
         j.endObject()
     }
 
@@ -882,6 +883,7 @@ class DocumentCodec(
         doc.newPageSize = m.newPageSize
         doc.footer = m.footer
         doc.toolColors = m.toolColors
+        doc.quickColors = m.quickColors
 
         if (m.hasPdf) {
             doc.pdfFile = pdfFile
@@ -960,6 +962,7 @@ class DocumentCodec(
         var newPageSize: PageSizeChoice? = null
         var footer = com.xnotes.custom.pagefooter.PageFooter()
         var toolColors = com.xnotes.custom.toolcolors.ToolColorMemory.EMPTY
+        var quickColors: com.xnotes.custom.notestyle.QuickColors? = null
         val bookmarks = ArrayList<Bookmark>()
         val pages = ArrayList<Page>()
         val pageImages = ArrayList<Triple<Page, List<Pending>, GlueRead>>()
@@ -1064,6 +1067,7 @@ class DocumentCodec(
                 "new_page_size" -> m.newPageSize = parseNewPageSize(p)
                 "footer" -> m.footer = com.xnotes.custom.pagefooter.PageFooterCodec.read(p)
                 "tool_colors" -> m.toolColors = com.xnotes.custom.toolcolors.ToolColorCodec.read(p)
+                "quick_colors" -> m.quickColors = com.xnotes.custom.notestyle.QuickColorsCodec.read(p)
                 "bookmarks" -> parseBookmarks(p, m.bookmarks)
                 "pages" -> parsePages(p, m)
                 else -> p.skipValue()

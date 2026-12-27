@@ -56,7 +56,10 @@ object ToolColors {
         if (editor.activeColorIndex < 0) editor.view.post { highlightInInk(editor) }
     }
 
-    fun onDocumentShown(editor: Editor) = sync(editor, force = true)
+    fun onDocumentShown(editor: Editor) {
+        com.xnotes.custom.notestyle.QuickColorBinding.onDocumentShown(editor)
+        sync(editor, force = true)
+    }
 
     fun onToolChanged(editor: Editor) = sync(editor, force = false)
 
@@ -77,6 +80,7 @@ object ToolColors {
 
     /** Une pastille a été choisie ou recolorée : l'encre active devient celle de l'outil. */
     fun onColorPicked(editor: Editor) {
+        com.xnotes.custom.notestyle.QuickColorBinding.onColorPicked(editor)
         val session = liveSession(editor) ?: return
         if (session.applying) return
         val key = keyOf(editor) ?: session.key ?: return
